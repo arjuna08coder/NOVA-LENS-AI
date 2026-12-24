@@ -1,0 +1,28 @@
+# Secrets
+.env
+.env.local
+.env.*.local
+
+# Evaluation dataset (local test-only media)
+eval/
+
+# Optional local model weights
+backend/models/*.onnx
+backend/models/*.bin
+backend/models/*.safetensors
+*.onnx
+
+# Node / Vite
+node_modules/
+dist/
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# OS / Editor
+.DS_Store
+Thumbs.db

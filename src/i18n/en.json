@@ -1,0 +1,122 @@
+{
+  "appName": "Nova AI Lens",
+  "tagline": "Check photos, videos, voice notes, messages and links for AI fakes and scams.",
+  "menu": "Menu",
+  "close": "Close",
+  "backHome": "Back to home",
+  "tryAgain": "Try again",
+  "cancel": "Cancel",
+  "textSize": "Text size",
+  "textNormal": "A",
+  "textLarge": "A+",
+  "demoBanner": "DEMO SCREEN — example result only, not a live check.",
+  "nav": {
+    "home": "Home",
+    "family": "Family Alert",
+    "history": "History",
+    "dataset": "Dataset",
+    "practice": "Practice Quiz",
+    "help": "Help / 1930",
+    "login": "Demo Sign-In",
+    "demoReal": "Demo: No strong signs",
+    "demoCaution": "Demo: Caution",
+    "demoLikelyAi": "Demo: Strong warning"
+  },
+  "home": {
+    "photoVideo": "Check photo or video",
+    "voiceNote": "Check voice note",
+    "pasteLabel": "Paste a message or link",
+    "pastePlaceholder": "Paste a WhatsApp message, SMS, or website link here...",
+    "checkText": "Check message",
+    "checkLink": "Check link",
+    "alreadySentMoney": "I already sent money — Get help (1930)",
+    "datasetLink": "Browse evaluation dataset",
+    "practiceLink": "Spot-the-scam practice (5 questions)",
+    "privacyNote": "Before your first check: your file or text is sent to a third-party AI service. Free tiers may keep or review it. Do not upload passwords or private bank statements.",
+    "acceptPrivacy": "I understand, continue",
+    "shareReceived": "Shared content received — tap below to check it."
+  },
+  "analyze": {
+    "title": "Checking now...",
+    "subtitle": "Please wait a few seconds. Do not close this page.",
+    "errorTitle": "Could not complete the check"
+  },
+  "verdict": {
+    "REAL": "No strong signs found",
+    "CAUTION": "Be careful",
+    "LIKELY_AI": "Strong warning",
+    "scamRisk": "Scam risk",
+    "riskLow": "Low",
+    "riskMedium": "Medium",
+    "riskHigh": "High",
+    "cluesTitle": "What we noticed",
+    "nextStepTitle": "What to do next",
+    "readAloud": "Read aloud",
+    "stopReading": "Stop",
+    "noVoice": "Audio voice is not available on this device for this language. Please read the text below.",
+    "share": "Share warning",
+    "downloadCard": "Save warning card",
+    "alertFamily": "Alert family contact",
+    "alwaysRule": "Do not send money or an OTP. Call the person on a number you already know.",
+    "checkAnother": "Check another item",
+    "checkedBy": "Checked using"
+  },
+  "family": {
+    "title": "Trusted family contact",
+    "desc": "Saved only on this phone. You always press send yourself.",
+    "name": "Name",
+    "phone": "Phone number (with country code, e.g. 9198...)",
+    "save": "Save contact",
+    "saved": "Contact saved on this device.",
+    "sendWhatsApp": "Open WhatsApp warning",
+    "sendSms": "Open SMS warning",
+    "call": "Call now",
+    "noContact": "Save a trusted family member first."
+  },
+  "history": {
+    "title": "Past checks",
+    "desc": "Stored only on this device as text. No photos, videos, or voice notes are saved.",
+    "empty": "No checks yet.",
+    "deleteAll": "Delete all"
+  },
+  "help": {
+    "title": "I already sent money — do this now",
+    "step1": "Call 1930 right away (India's national cybercrime helpline).",
+    "step2": "Call your bank's official number on the back of your card to freeze your account or card.",
+    "step3": "Report the scam at cybercrime.gov.in as soon as you can.",
+    "step4": "Do not install any screen-sharing app and do not pay anyone who promises to recover your money.",
+    "call1930": "Call 1930",
+    "openPortal": "Open cybercrime.gov.in"
+  },
+  "login": {
+    "title": "Optional demo sign-in",
+    "warning": "This is a demo sign-in for display only. It is NOT real security. All checks work without signing in.",
+    "nameLabel": "Your name",
+    "signIn": "Save demo profile",
+    "signOut": "Sign out",
+    "signedInAs": "Signed in (demo) as"
+  },
+  "dataset": {
+    "title": "Evaluation dataset",
+    "totalFiles": "Files",
+    "totalSize": "Total size",
+    "all": "All",
+    "language": "Language",
+    "media": "Media",
+    "label": "Label",
+    "prev": "Previous",
+    "next": "Next",
+    "empty": "No evaluation files found. Add manifest.csv and media under eval/ on the server."
+  },
+  "practice": {
+    "title": "Spot-the-scam practice",
+    "desc": "Five offline examples. No internet or AI call needed.",
+    "scamBtn": "Likely a scam",
+    "safeBtn": "Looks okay",
+    "correct": "Correct!",
+    "wrong": "Not quite.",
+    "nextQ": "Next question",
+    "restart": "Try again",
+    "score": "Your score"
+  }
+}

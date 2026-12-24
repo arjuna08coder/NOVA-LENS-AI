@@ -1,0 +1,9 @@
+Flask>=3.0,<4.0
+pydantic>=2.6,<3.0
+python-dotenv>=1.0,<2.0
+requests>=2.31,<3.0
+Pillow>=10.0,<13.0
+numpy>=1.26,<3.0
+pytest>=8.0,<10.0
+# Optional for local ONNX fallback models (install only if providing weights):
+# onnxruntime>=1.17
