@@ -9,6 +9,7 @@ import Drawer from './Drawer';
 import { cn } from '../lib/utils';
 import heroVideoSrc from '../assets/nova-hero.mp4';
 import heroPosterSrc from '../assets/nova-hero-poster.jpg';
+import { HeroSettledProvider } from '../context/HeroStatusContext';
 
 export default function Layout({ children }: { children: ReactNode }) {
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -17,6 +18,8 @@ export default function Layout({ children }: { children: ReactNode }) {
   const [videoEnded, setVideoEnded] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
   const shouldReduceMotion = useReducedMotion();
+
+  const heroSettled = shouldReduceMotion || videoError || videoEnded;
 
   // Detect wide screen for drawer direction
   useEffect(() => {
@@ -45,26 +48,27 @@ export default function Layout({ children }: { children: ReactNode }) {
   }, [shouldReduceMotion, videoError, videoEnded]);
 
   return (
-    <div className="min-h-screen w-full bg-background flex justify-center overflow-x-hidden relative">
-      {/* Full-viewport hero video background */}
-      <div className="fixed inset-0 z-0 overflow-hidden bg-background" aria-hidden="true">
-        {shouldReduceMotion || videoError || videoEnded ? (
-          <img src={heroPosterSrc} alt="" className="absolute inset-0 h-full w-full object-cover" />
-        ) : (
-          <video
-            ref={videoRef}
-            src={heroVideoSrc}
-            poster={heroPosterSrc}
-            muted
-            playsInline
-            autoPlay
-            preload="auto"
-            onError={() => setVideoError(true)}
-            className="absolute inset-0 h-full w-full object-cover"
-          />
-        )}
-        <div className="absolute inset-0 bg-gradient-to-b from-background/70 via-background/35 to-background/80" />
-      </div>
+    <HeroSettledProvider value={heroSettled}>
+      <div className="min-h-screen w-full bg-background flex justify-center overflow-x-hidden relative">
+        {/* Full-viewport hero video background */}
+        <div className="fixed inset-0 z-0 overflow-hidden bg-background" aria-hidden="true">
+          {heroSettled ? (
+            <img src={heroPosterSrc} alt="" className="absolute inset-0 h-full w-full object-cover" />
+          ) : (
+            <video
+              ref={videoRef}
+              src={heroVideoSrc}
+              poster={heroPosterSrc}
+              muted
+              playsInline
+              autoPlay
+              preload="auto"
+              onError={() => setVideoError(true)}
+              className="absolute inset-0 h-full w-full object-cover"
+            />
+          )}
+          <div className="absolute inset-0 bg-gradient-to-b from-background/15 via-transparent to-background/45" />
+        </div>
 
       {/* Layer 2: Directional scrims - bottom-up on narrow, left-to-right on wide */}
       <motion.div
@@ -83,9 +87,9 @@ export default function Layout({ children }: { children: ReactNode }) {
         <Header onMenuClick={() => setDrawerOpen(true)} />
       </div>
 
-      {/* Layer 4: Scrollable foreground dock (mobile frame) */}
-      <div className="relative z-10 w-full max-w-md min-h-screen flex flex-col bg-transparent md:shadow-2xl pt-16 pb-safe">
-        <main className="flex-1 px-4 pb-12 flex flex-col gap-6">
+      {/* Layer 4: Scrollable foreground dock — full-bleed, content centered on a readable width */}
+      <div className="relative z-10 w-full min-h-screen flex flex-col pt-20 pb-safe">
+        <main className="flex-1 mx-auto w-full max-w-3xl flex flex-col gap-6 px-6 sm:px-8 py-6">
           {children}
         </main>
       </div>
@@ -107,8 +111,9 @@ export default function Layout({ children }: { children: ReactNode }) {
         <Drawer onClose={closeDrawer} />
       </motion.aside>
 
-      <FamilyContactModal />
-      <DemoPresetsDrawer />
-    </div>
+        <FamilyContactModal />
+        <DemoPresetsDrawer />
+      </div>
+    </HeroSettledProvider>
   );
 }

@@ -1,12 +1,30 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
-  <!-- Calm gradient backdrop -->
   <defs>
-    <linearGradient id="novaGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" style="stop-color:#003399;stop-opacity:1" />
-      <stop offset="100%" style="stop-color:#112255;stop-opacity:1" />
+    <!-- The robot's screen gradient: warm orange -> pink -> violet -->
+    <linearGradient id="screen" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ff7a18"/>
+      <stop offset="48%" stop-color="#ff2d78"/>
+      <stop offset="100%" stop-color="#7b2ff7"/>
+    </linearGradient>
+    <!-- Soft white body -->
+    <linearGradient id="body" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#efeefb"/>
     </linearGradient>
   </defs>
-  <rect width="120" height="120" rx="24" fill="url(#novaGradient)"/>
-  <!-- Text mark -->
-  <text x="60" y="72" font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="28" font-weight="700" fill="white" text-anchor="middle" dominant-baseline="middle">N</text>
+
+  <!-- antenna -->
+  <line x1="94" y1="24" x2="106" y2="12" stroke="url(#screen)" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="107" cy="11" r="6" fill="url(#screen)"/>
+
+  <!-- rounded robot head -->
+  <rect x="14" y="22" width="88" height="80" rx="26" fill="url(#body)"
+        stroke="url(#screen)" stroke-width="4"/>
+
+  <!-- dark face screen -->
+  <rect x="30" y="40" width="56" height="40" rx="12" fill="#171720"/>
+
+  <!-- two friendly eyes -->
+  <circle cx="46" cy="60" r="7" fill="#ffffff"/>
+  <circle cx="70" cy="60" r="7" fill="#ffffff"/>
 </svg>

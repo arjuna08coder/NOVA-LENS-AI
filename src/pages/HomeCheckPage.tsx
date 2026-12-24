@@ -7,6 +7,7 @@ import { useApp } from '../context/AppContext';
 import { t } from '../lib/i18n';
 import { Button } from '../components/ui/button';
 import { createSettleVariants } from '../lib/animations';
+import { useHeroSettled } from '../context/HeroStatusContext';
 import logoSrc from '../assets/logo.svg';
 
 export default function HomeCheckPage() {
@@ -16,6 +17,7 @@ export default function HomeCheckPage() {
   const voiceRef = useRef<HTMLInputElement>(null);
   const shouldReduceMotion = useReducedMotion();
   const [logoError, setLogoError] = useState(false);
+  const heroSettled = useHeroSettled();
 
   const handleFileChange = useCallback(
     (e: React.ChangeEvent<HTMLInputElement>, fallbackType: 'photo' | 'voice') => {
@@ -38,6 +40,8 @@ export default function HomeCheckPage() {
 
   const settleVariants = createSettleVariants(shouldReduceMotion);
 
+  if (!heroSettled) return null;
+
   return (
     <section className="relative z-10 flex flex-col flex-1 overflow-hidden rounded-2xl">
       <motion.div
@@ -53,16 +57,16 @@ export default function HomeCheckPage() {
               <img
                 src={logoSrc}
                 alt=""
-                className="w-10 h-10"
+                className="w-12 h-12"
                 onError={() => setLogoError(true)}
                 aria-hidden="true"
               />
             ) : (
-              <div className="w-10 h-10 rounded-xl logo-fallback flex items-center justify-center" aria-hidden="true">
-                <span className="text-white font-bold text-xl">N</span>
+              <div className="w-12 h-12 rounded-xl logo-tile flex items-center justify-center" aria-hidden="true">
+                <span className="text-white font-bold text-2xl">N</span>
               </div>
             )}
-            <h1 className="text-3xl font-bold text-foreground leading-tight">
+            <h1 className="text-3xl font-extrabold wordmark-gradient leading-tight">
               {t('appName', lang)}
             </h1>
           </div>
