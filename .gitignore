@@ -1,0 +1,17 @@
+# Secrets — never commit real API keys.
+.env
+.env.local
+*.env
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Node
+node_modules/
+dist/
+
+# Logs
+*.log

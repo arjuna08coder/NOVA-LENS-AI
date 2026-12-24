@@ -1,0 +1,134 @@
+/* Visual edits made in the Nova editor.
+   Each rule targets one element by where it was written in the
+   source. Safe to edit or delete by hand. */
+
+/* Editorial Senior UI - Calm Light Surface / Dark Ink Tokens */
+:root {
+  /* Light surface theme - overrides Nova defaults */
+  --background: 200 20% 97%;        /* #F8FAFC - calm light surface */
+  --foreground: 220 15% 12%;        /* #111827 - dark ink */
+  --card: 0 0% 100%;                /* white */
+  --card-foreground: 220 15% 12%;   /* dark ink */
+  --popover: 0 0% 100%;
+  --popover-foreground: 220 15% 12%;
+  --primary: 220 100% 30%;          /* #003399 - trust blue */
+  --primary-foreground: 0 0% 100%;
+  --secondary: 220 9% 92%;          /* subtle gray */
+  --secondary-foreground: 220 15% 12%;
+  --muted: 220 9% 92%;
+  --muted-foreground: 220 9% 46%;
+  --accent: 220 100% 30%;
+  --accent-foreground: 0 0% 100%;
+  --destructive: 0 72% 51%;
+  --destructive-foreground: 0 0% 100%;
+  --border: 220 13% 85%;
+  --input: 220 13% 85%;
+  --ring: 220 100% 30%;
+  --brand: 220 100% 30%;
+  --radius: 1rem;                   /* 16px unified radius */
+
+  /* Brand colors from PLAN.md */
+  --brand-primary: 140 85% 53%;     /* #43CD66 - brand green */
+  --brand-accent: 225 67% 20%;      /* #112255 - deep blue */
+  --brand-text: 220 15% 12%;        /* #112233 - dark text */
+  --brand-surface: 140 85% 53%;     /* #43CD66 - brand surface */
+
+  /* Nova semantic tokens (for backwards compat) */
+  --nova-background: #F8FAFC;
+  --nova-text: #111827;
+  --nova-primary: #003399;
+  --nova-accent: #003399;
+  --nova-surface: #FFFFFF;
+  --nova-foreground: #111827;
+  --nova-card: #FFFFFF;
+  --nova-muted: #EFF6FF;
+  --nova-muted-foreground: #4B5563;
+  --nova-border: #D1D5DB;
+  --nova-primary-foreground: #FFFFFF;
+  color-scheme: light;
+}
+
+/* Nova surface aliases for components expecting nova-* */
+:root {
+  --nova-surface: var(--card);
+  --nova-ring: var(--ring);
+}
+
+/* Prevent overflow clipping when OS text scaling increases */
+html {
+  overflow-x: hidden;
+}
+
+/* Focus visible for accessibility */
+*:focus-visible {
+  outline: 3px solid hsl(var(--ring));
+  outline-offset: 2px;
+}
+
+/* Ensure minimum touch targets on touch devices */
+@media (hover: none) and (pointer: coarse) {
+  button,
+  [role="button"],
+  a,
+  input,
+  select,
+  textarea {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}
+
+/* Calm motion - respect prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Reduce motion via class */
+.reduce-motion *,
+.reduce-motion *::before,
+.reduce-motion *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}
+
+/* Safe area padding for mobile */
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 1rem);
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: hsl(var(--muted));
+}
+::-webkit-scrollbar-thumb {
+  background: hsl(var(--border));
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: hsl(var(--muted-foreground));
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+  :root {
+    --border: 220 15% 12%;
+    --ring: 220 15% 12%;
+  }
+}
+
+/* Logo fallback styles */
+.logo-fallback {
+  background: linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--accent)) 100%);
+}

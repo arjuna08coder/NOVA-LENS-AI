@@ -1,0 +1,118 @@
+import * as React from 'react';
+import { useRef, useCallback, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { motion, useReducedMotion } from 'framer-motion';
+import { Camera, Mic } from 'lucide-react';
+import { useApp } from '../context/AppContext';
+import { t } from '../lib/i18n';
+import { Button } from '../components/ui/button';
+import { createSettleVariants } from '../lib/animations';
+import logoSrc from '../assets/logo.svg';
+
+export default function HomeCheckPage() {
+  const navigate = useNavigate();
+  const { lang, startAnalysis, trustedContact } = useApp();
+  const photoVideoRef = useRef<HTMLInputElement>(null);
+  const voiceRef = useRef<HTMLInputElement>(null);
+  const shouldReduceMotion = useReducedMotion();
+  const [logoError, setLogoError] = useState(false);
+
+  const handleFileChange = useCallback(
+    (e: React.ChangeEvent<HTMLInputElement>, fallbackType: 'photo' | 'voice') => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+
+      let mediaType: 'photo' | 'video' | 'voice' = fallbackType;
+      if (fallbackType === 'photo') {
+        if (file.type.startsWith('video/')) mediaType = 'video';
+        else if (file.type.startsWith('image/')) mediaType = 'photo';
+      }
+
+      startAnalysis({ mediaType });
+      navigate('/analyze');
+
+      e.target.value = '';
+    },
+    [startAnalysis, navigate]
+  );
+
+  const settleVariants = createSettleVariants(shouldReduceMotion);
+
+  return (
+    <section className="relative z-10 flex flex-col flex-1 overflow-hidden rounded-2xl">
+      <motion.div
+        variants={settleVariants}
+        initial="initial"
+        animate="animate"
+        className="flex flex-col gap-6 px-1 flex-1 justify-center"
+      >
+        {/* Logo / App Name with fallback */}
+        <div className="flex flex-col gap-2 text-center">
+          <div className="flex items-center justify-center gap-3">
+            {!logoError ? (
+              <img
+                src={logoSrc}
+                alt=""
+                className="w-10 h-10"
+                onError={() => setLogoError(true)}
+                aria-hidden="true"
+              />
+            ) : (
+              <div className="w-10 h-10 rounded-xl logo-fallback flex items-center justify-center" aria-hidden="true">
+                <span className="text-white font-bold text-xl">N</span>
+              </div>
+            )}
+            <h1 className="text-3xl font-bold text-foreground leading-tight">
+              {t('appName', lang)}
+            </h1>
+          </div>
+          <p className="text-base font-medium text-foreground/80 leading-relaxed max-w-xs mx-auto">
+            {t('heroSubline', lang)}
+          </p>
+        </div>
+
+        {/* Two full-width stacked primary action buttons (>=72px height, >=16px gap) */}
+        <div className="flex flex-col gap-4 mt-2">
+          <input
+            ref={photoVideoRef}
+            type="file"
+            accept="image/*,video/*"
+            capture="environment"
+            className="hidden"
+            onChange={(e) => handleFileChange(e, 'photo')}
+            aria-label={t('accessibilityMediaPicker', lang)}
+          />
+          <Button
+            onClick={() => photoVideoRef.current?.click()}
+            className="w-full min-h-[72px] rounded-2xl border-2 border-primary bg-primary text-xl font-medium text-primary-foreground hover:bg-primary/90 active:scale-[0.98] transition-all"
+          >
+            <Camera className="mr-3 h-7 w-7 shrink-0" aria-hidden="true" />
+            {t('checkPhotoVideo', lang)}
+          </Button>
+
+          <input
+            ref={voiceRef}
+            type="file"
+            accept="audio/*"
+            capture
+            className="hidden"
+            onChange={(e) => handleFileChange(e, 'voice')}
+            aria-label={t('accessibilityMediaPicker', lang)}
+          />
+          <Button
+            onClick={() => voiceRef.current?.click()}
+            className="w-full min-h-[72px] rounded-2xl border-2 border-primary bg-primary text-xl font-medium text-primary-foreground hover:bg-primary/90 active:scale-[0.98] transition-all"
+          >
+            <Mic className="mr-3 h-7 w-7 shrink-0" aria-hidden="true" />
+            {t('checkVoiceNote', lang)}
+          </Button>
+        </div>
+
+        {/* Optional sign-in note */}
+        <p className="text-center text-sm font-medium text-foreground/60 mt-2 px-2">
+          {t('loginOptional', lang)}
+        </p>
+      </motion.div>
+    </section>
+  );
+}

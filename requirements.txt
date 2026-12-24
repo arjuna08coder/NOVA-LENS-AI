@@ -1,0 +1,47 @@
+# Data Science Essentials
+pandas
+numpy
+matplotlib
+seaborn
+scikit-learn
+scipy
+
+# Web & Previews
+streamlit
+flask
+python-dotenv
+
+# Charting for generated dashboards. Baked into the image on purpose: the
+# Streamlit skill mandates plotly, and pip-installing it on first run pushed
+# boot past the orchestrator's error-check window and showed a blank preview.
+plotly
+
+# Utilities
+requests
+fpdf2
+openpyxl
+PyMuPDF
+Pillow
+
+# External AI services: Resemble voice cloning/synthesis client used by the
+# "Listen" read-aloud and voice-check features. The key is NOT hardcoded here;
+# it is read from the RESEMBLE_API_KEY environment variable (see .env).
+resemble
+
+# Data-analysis file formats: lxml powers pd.read_xml, xlrd reads legacy .xls
+lxml
+xlrd
+
+# Additional skills (15 Nov 2026): PDF and office files, as the skill library
+# uses them (additional_skills/library: pdf, docx, pptx, xlsx).
+pypdf
+pdfplumber
+reportlab
+python-pptx
+python-docx
+markitdown
+
+# OCR from Python (17 Nov 2026): a job reading the text in video frames ran
+# `import pytesseract` and got ModuleNotFoundError. The tesseract program is
+# installed by the Dockerfile; this is its Python wrapper.
+pytesseract

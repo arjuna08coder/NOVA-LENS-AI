@@ -1,0 +1,81 @@
+/* Engine-owned (Nova): this site's palette as theme tokens.
+   Written from the plan's palette; rewritten when the site is planned
+   again. Tailwind reads these through tailwind.config.js, so
+   `bg-background`, `text-foreground`, `bg-primary`, `text-muted-foreground`,
+   `border-border` and the rest are this site's colours. */
+:root {
+  --background: 135.2 58% 53.3%;
+  --foreground: 210 50% 13.3%;
+  --card: 135.2 58% 53.3%;
+  --card-foreground: 210 50% 13.3%;
+  --popover: 135.2 58% 53.3%;
+  --popover-foreground: 210 50% 13.3%;
+  --primary: 220 100% 30%;
+  --primary-foreground: 135.2 58% 53.3%;
+  --secondary: 136.4 50.4% 49.8%;
+  --secondary-foreground: 210 50% 13.3%;
+  --muted: 136 52.2% 50.8%;
+  --muted-foreground: 178.3 42.9% 16.5%;
+  --accent: 139.8 50.2% 47.3%;
+  --accent-foreground: 210 50% 13.3%;
+  --destructive: 0 72.2% 50.6%;
+  --destructive-foreground: 0 0% 100%;
+  --border: 137.4 50.2% 47.3%;
+  --input: 137.4 50.2% 47.3%;
+  --ring: 220 100% 30%;
+  --brand: 225 66.7% 20%;
+  --nova-background: #43cd66;
+  --nova-text: #112233;
+  --nova-primary: #003399;
+  --nova-accent: #112255;
+  --nova-surface: #43cd66;
+  --nova-foreground: #112233;
+  --nova-card: #43cd66;
+  --nova-muted: #40c363;
+  --nova-muted-foreground: #183c3b;
+  --nova-border: #3cb55f;
+  --nova-primary-foreground: #43cd66;
+  color-scheme: light;
+}
+
+/* The other look: used only while a light/dark toggle has switched to it.
+   A site without a toggle never shows it. */
+:root:where(.dark) {
+  --background: 207.7 25.5% 10%;
+  --foreground: 135 57.9% 58%;
+  --card: 180 23.3% 11.8%;
+  --card-foreground: 135 57.9% 58%;
+  --popover: 180 23.3% 11.8%;
+  --popover-foreground: 135 57.9% 58%;
+  --primary: 219.8 43% 58%;
+  --primary-foreground: 207.7 25.5% 10%;
+  --secondary: 172.9 26.2% 12.7%;
+  --secondary-foreground: 135 57.9% 58%;
+  --muted: 180 23.3% 11.8%;
+  --muted-foreground: 137.1 40.8% 45.7%;
+  --accent: 213.8 19% 16.5%;
+  --accent-foreground: 135 57.9% 58%;
+  --destructive: 0 72.2% 50.6%;
+  --destructive-foreground: 0 0% 100%;
+  --border: 160 30% 15.7%;
+  --input: 160 30% 15.7%;
+  --ring: 219.8 43% 58%;
+  --brand: 225.8 17% 56.1%;
+  --nova-background: #131a20;
+  --nova-text: #56d275;
+  --nova-primary: #6685c2;
+  --nova-accent: #7c85a2;
+  --nova-surface: #172525;
+  --nova-foreground: #56d275;
+  --nova-card: #172525;
+  --nova-muted: #172525;
+  --nova-muted-foreground: #45a460;
+  --nova-border: #1c342c;
+  --nova-primary-foreground: #131a20;
+  color-scheme: dark;
+}
+
+body {
+  background-color: hsl(var(--background));
+  color: hsl(var(--foreground));
+}
