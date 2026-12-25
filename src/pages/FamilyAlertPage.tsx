@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
-import { MessageCircle, Share2, ClipboardCheck, ArrowLeft, Phone } from 'lucide-react';
+import { MessageCircle, Share2, ClipboardCheck, ArrowLeft, Phone, X } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { t } from '../lib/i18n';
 import { Button } from '../components/ui/button';
-import { createCardVariants } from '../lib/animations';
+import { CALM_EASE } from '../lib/animations';
 
 export default function FamilyAlertPage() {
   const navigate = useNavigate();
@@ -14,20 +14,28 @@ export default function FamilyAlertPage() {
   const [showPreview, setShowPreview] = useState(true);
   const shouldReduceMotion = useReducedMotion() ?? false;
 
+  const entrance = shouldReduceMotion
+    ? {}
+    : {
+        initial: { opacity: 0, y: 8 },
+        animate: { opacity: 1, y: 0 },
+        transition: { duration: 0.4, ease: CALM_EASE },
+      };
+
   if (!currentResult || !trustedContact) {
     return (
-      <section className="flex flex-1 flex-col items-center justify-center gap-6 py-8 px-4">
-        <h1 className="text-center text-2xl font-bold text-foreground">
+      <section className="mx-auto flex w-full max-w-md flex-1 flex-col items-center justify-center gap-5 py-8 text-center">
+        <h1 className="text-2xl font-medium text-foreground">
           {t('familyAlertTitle', lang)}
         </h1>
-        <p className="text-center text-lg text-foreground/80 max-w-xs">
+        <p className="text-base leading-relaxed text-foreground/70">
           {!trustedContact ? t('trustedFamilyHint', lang) : 'No result to share.'}
         </p>
         <Button
           onClick={() => navigate('/')}
-          className="w-full min-h-[72px] rounded-2xl border-2 border-primary bg-primary text-lg font-medium text-primary-foreground hover:bg-primary/90 active:scale-[0.98] transition-all"
+          className="min-h-[64px] w-full rounded-xl bg-primary px-5 text-base font-medium text-primary-foreground hover:bg-primary/90"
         >
-          <ArrowLeft className="mr-2 h-6 w-6" aria-hidden="true" />
+          <ArrowLeft className="h-[18px] w-[18px]" aria-hidden="true" />
           {t('back', lang)}
         </Button>
       </section>
@@ -74,90 +82,83 @@ export default function FamilyAlertPage() {
 
   return (
     <motion.section
-      initial={shouldReduceMotion ? false : { opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.25, ease: 'easeOut' }}
-      className="flex flex-1 flex-col gap-6 py-6 px-2"
+      {...entrance}
+      className="mx-auto flex w-full max-w-md flex-1 flex-col gap-6 py-2"
     >
-      <div className="flex flex-col gap-3 text-center">
-        <h1 className="text-2xl font-bold text-foreground">
+      <div className="flex flex-col gap-2">
+        <h1 className="text-[28px] font-medium leading-tight text-foreground">
           {t('familyAlertTitle', lang)}
         </h1>
-        <p className="text-lg font-medium text-foreground/80">
+        <p className="text-base leading-relaxed text-foreground/70">
           {t('familyAlertBody', lang)}{' '}
-          <span className="font-bold text-primary">{trustedContact.name}</span>
+          <span className="font-medium text-primary">{trustedContact.name}</span>
         </p>
       </div>
 
       {/* WhatsApp message preview */}
       {showPreview && (
-        <motion.div
-          variants={createCardVariants(shouldReduceMotion, 0)}
-          initial="initial"
-          animate="animate"
-          className="rounded-2xl border-2 border-border bg-white/90 p-4 shadow-sm"
-        >
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-sm font-semibold text-foreground/70 uppercase tracking-wide">
-              WhatsApp Preview
+        <div className="rounded-2xl border border-border bg-card p-4 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+          <div className="mb-3 flex items-center justify-between gap-3">
+            <span className="text-sm font-medium text-foreground/70">
+              WhatsApp preview
             </span>
             <button
               type="button"
               onClick={() => setShowPreview(false)}
-              className="p-1 rounded-lg text-foreground/50 hover:bg-muted transition-colors"
-              aria-label="Hide preview"
+              className="flex h-11 w-11 items-center justify-center rounded-xl text-foreground/60 transition-colors duration-150 hover:bg-secondary hover:text-foreground"
+              aria-label={t('close', lang)}
             >
-              ×
+              <X className="h-[18px] w-[18px]" aria-hidden="true" />
             </button>
           </div>
-          <p className="text-sm text-foreground/90 leading-relaxed font-mono whitespace-pre-wrap">
+          <p className="whitespace-pre-wrap text-sm leading-6 text-foreground/80">
             {currentResult.shareSummary}
           </p>
-        </motion.div>
+        </div>
       )}
 
-      <div className="flex flex-col gap-4 mt-2">
+      <div className="flex flex-col gap-3">
         <Button
           onClick={openWhatsApp}
-          className="w-full min-h-[72px] rounded-2xl border-2 border-primary bg-primary text-lg font-medium text-primary-foreground hover:bg-primary/90 active:scale-[0.98] transition-all"
+          className="min-h-[72px] w-full rounded-xl bg-primary px-5 text-lg font-medium text-primary-foreground hover:bg-primary/90"
         >
-          <MessageCircle className="mr-3 h-6 w-6" aria-hidden="true" />
+          <MessageCircle className="h-[18px] w-[18px]" aria-hidden="true" />
           {t('openWhatsApp', lang)}
         </Button>
 
         <Button
-          onClick={makeCall}
           variant="outline"
-          className="w-full min-h-[72px] rounded-2xl border-2 border-green-700 bg-transparent text-lg font-medium text-green-800 hover:bg-green-50 active:scale-[0.98] transition-all"
+          onClick={makeCall}
+          className="min-h-[72px] w-full rounded-xl border border-border bg-card px-5 text-lg font-medium text-foreground hover:bg-secondary"
         >
-          <Phone className="mr-3 h-6 w-6" aria-hidden="true" />
-          Call {trustedContact.name}
+          <Phone className="h-[18px] w-[18px]" aria-hidden="true" />
+          {`Call ${trustedContact.name}`}
         </Button>
 
         <Button
-          onClick={fallbackShare}
           variant="outline"
-          className="w-full min-h-[72px] rounded-2xl border-2 border-border bg-white text-lg font-medium text-foreground hover:bg-muted active:scale-[0.98] transition-all"
+          onClick={fallbackShare}
+          className="min-h-[72px] w-full rounded-xl border border-border bg-card px-5 text-lg font-medium text-foreground hover:bg-secondary"
         >
           {copied ? (
             <>
-              <ClipboardCheck className="mr-3 h-6 w-6" aria-hidden="true" />
+              <ClipboardCheck className="h-[18px] w-[18px]" aria-hidden="true" />
               {t('copied', lang)}
             </>
           ) : (
             <>
-              <Share2 className="mr-3 h-6 w-6" aria-hidden="true" />
+              <Share2 className="h-[18px] w-[18px]" aria-hidden="true" />
               {t('shareFallback', lang)}
             </>
           )}
         </Button>
 
         <Button
-          onClick={goHome}
           variant="ghost"
-          className="w-full min-h-[72px] rounded-2xl text-lg font-medium text-foreground hover:bg-muted active:scale-[0.98] transition-all"
+          onClick={goHome}
+          className="min-h-[64px] w-full rounded-xl px-5 text-base font-medium text-foreground/70 hover:bg-secondary hover:text-foreground"
         >
-          <ArrowLeft className="mr-2 h-6 w-6" aria-hidden="true" />
+          <ArrowLeft className="h-[18px] w-[18px]" aria-hidden="true" />
           {t('checkAnother', lang)}
         </Button>
       </div>

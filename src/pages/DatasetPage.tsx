@@ -8,7 +8,6 @@ import {
   ChevronRight,
   Database,
   ExternalLink,
-  HardDrive,
   Loader2,
   Pause,
   Play,
@@ -17,6 +16,7 @@ import {
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { cn } from '../lib/utils';
+import { CALM_EASE } from '../lib/animations';
 import { getEvalCopy, type EvalCopy } from '../lib/evalCopy';
 import {
   fetchEvalSamples,
@@ -44,10 +44,12 @@ const MEDIA_VALUES = new Set(['photo', 'audio', 'video']);
 const LABEL_VALUES = new Set(['real', 'fake', 'scam']);
 
 const LABEL_STYLES: Record<EvalLabel, string> = {
-  real: 'border-green-700 bg-green-50 text-green-900',
-  fake: 'border-amber-700 bg-amber-50 text-amber-900',
-  scam: 'border-red-700 bg-red-50 text-red-900',
+  real: 'border-success/30 bg-success/10 text-success',
+  fake: 'border-warning/30 bg-warning/10 text-warning',
+  scam: 'border-danger/30 bg-danger/10 text-danger',
 };
+
+const TAG_CLASS = 'inline-flex items-center rounded-lg border px-2.5 py-1 text-sm font-medium';
 
 function labelText(label: string, copy: EvalCopy): string {
   if (label === 'real') return copy.real;
@@ -70,13 +72,13 @@ function langLabel(language: string, copy: EvalCopy): string {
   return language || '—';
 }
 
-/** Colour the expected-verdict pill by what the manifest says the verdict should be. */
+/** Colour the expected-verdict tag by what the manifest says the verdict should be. */
 function expectedStyle(expected: string): string {
   const value = expected.toLowerCase();
-  if (value.includes('not real')) return 'border-red-700 bg-red-50 text-red-900';
-  if (value.includes('likely_ai') || value.includes('caution')) return 'border-amber-700 bg-amber-50 text-amber-900';
-  if (value.includes('real')) return 'border-green-700 bg-green-50 text-green-900';
-  return 'border-border bg-muted text-foreground';
+  if (value.includes('not real')) return 'border-danger/30 bg-danger/10 text-danger';
+  if (value.includes('likely_ai') || value.includes('caution')) return 'border-warning/30 bg-warning/10 text-warning';
+  if (value.includes('real')) return 'border-success/30 bg-success/10 text-success';
+  return 'border-border bg-muted text-foreground/70';
 }
 
 function sortEntries(entries: Record<string, number>): Array<[string, number]> {
@@ -107,10 +109,10 @@ function Chip({
       aria-pressed={active}
       onClick={onClick}
       className={cn(
-        'min-h-[44px] rounded-xl border-2 px-4 py-2 text-base font-medium transition-all active:scale-[0.97]',
+        'min-h-[44px] rounded-lg border px-4 py-2 text-sm font-medium transition-colors duration-150',
         active
-          ? 'border-primary bg-primary text-primary-foreground shadow-sm'
-          : 'border-border bg-white text-foreground hover:bg-muted'
+          ? 'border-primary bg-primary text-primary-foreground'
+          : 'border-border bg-card text-foreground hover:bg-secondary'
       )}
     >
       {children}
@@ -131,7 +133,7 @@ function FilterGroup({
 }) {
   return (
     <div className="flex flex-col gap-2">
-      <span className="text-sm font-semibold text-foreground/60">{label}</span>
+      <span className="text-sm font-medium text-foreground/70">{label}</span>
       <div className="flex flex-wrap gap-2" role="group" aria-label={label}>
         {options.map((option) => (
           <Chip key={option.value || 'all'} active={value === option.value} onClick={() => onChange(option.value)}>
@@ -143,16 +145,11 @@ function FilterGroup({
   );
 }
 
-function StatTile({ icon, label, value }: { icon: ReactNode; label: string; value: string }) {
+function StatTile({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex items-center gap-3 rounded-2xl border-2 border-border bg-white p-4 shadow-sm">
-      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-        {icon}
-      </div>
-      <div className="flex min-w-0 flex-col">
-        <span className="text-sm font-medium text-foreground/60">{label}</span>
-        <span className="truncate text-2xl font-bold leading-tight text-foreground">{value}</span>
-      </div>
+    <div className="flex min-w-0 flex-col gap-1 rounded-xl border border-border bg-card p-4">
+      <span className="text-sm font-medium text-muted-foreground">{label}</span>
+      <span className="truncate text-3xl font-medium leading-none tabular-nums text-foreground">{value}</span>
     </div>
   );
 }
@@ -169,18 +166,18 @@ function SummaryRow({
   const sorted = sortEntries(entries);
   return (
     <div className="flex items-start justify-between gap-3">
-      <span className="shrink-0 pt-0.5 text-sm font-medium text-foreground/60">{label}</span>
+      <span className="shrink-0 pt-0.5 text-sm font-medium text-muted-foreground">{label}</span>
       <div className="flex flex-wrap justify-end gap-1.5">
         {sorted.length === 0 ? (
-          <span className="text-sm text-foreground/50">—</span>
+          <span className="text-sm text-muted-foreground">—</span>
         ) : (
           sorted.map(([key, count]) => (
             <span
               key={key}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-muted px-2.5 py-1 text-sm font-semibold text-foreground"
+              className="inline-flex items-center gap-1.5 rounded-md bg-muted px-2 py-0.5 text-sm text-foreground"
             >
               {nameFor(key)}
-              <span className="text-foreground/60">{count}</span>
+              <span className="tabular-nums text-muted-foreground">{count}</span>
             </span>
           ))
         )}
@@ -222,7 +219,7 @@ function AudioSample({ sample, copy }: { sample: EvalSample; copy: EvalCopy }) {
   };
 
   return (
-    <div className="flex flex-col gap-2 bg-muted/50 px-4 py-4">
+    <div className="flex flex-col gap-2 bg-background/60 px-4 py-4">
       <audio
         ref={audioRef}
         src={url}
@@ -248,19 +245,19 @@ function AudioSample({ sample, copy }: { sample: EvalSample; copy: EvalCopy }) {
           type="button"
           onClick={toggle}
           aria-label={playing ? copy.pause : copy.play}
-          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-2 border-primary bg-primary text-primary-foreground shadow-sm transition-all hover:bg-primary/90 active:scale-95"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-border bg-card text-foreground transition-colors duration-150 hover:bg-secondary"
         >
           {playing ? (
-            <Pause className="h-5 w-5" aria-hidden="true" />
+            <Pause className="h-[18px] w-[18px]" aria-hidden="true" />
           ) : (
-            <Play className="ml-0.5 h-5 w-5" aria-hidden="true" />
+            <Play className="h-[18px] w-[18px]" aria-hidden="true" />
           )}
         </button>
-        <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+        <div className="flex min-w-0 flex-1 flex-col gap-2">
           <div className="flex items-center gap-2">
-            <Volume2 className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-            <span className="text-sm font-semibold text-foreground/75">{copy.audio}</span>
-            <span className="ml-auto text-sm font-medium tabular-nums text-foreground/55">
+            <Volume2 className="h-[18px] w-[18px] shrink-0 text-muted-foreground" aria-hidden="true" />
+            <span className="text-sm font-medium text-foreground/70">{copy.audio}</span>
+            <span className="ml-auto text-sm tabular-nums text-muted-foreground">
               {formatTime(current)} / {formatTime(duration)}
             </span>
           </div>
@@ -278,8 +275,8 @@ function AudioSample({ sample, copy }: { sample: EvalSample; copy: EvalCopy }) {
         </div>
       </div>
       {failed && (
-        <p role="alert" className="flex items-center gap-1.5 text-sm font-medium text-red-700">
-          <AlertCircle className="h-4 w-4" aria-hidden="true" />
+        <p role="alert" className="flex items-center gap-2 text-sm text-danger">
+          <AlertCircle className="h-[18px] w-[18px]" aria-hidden="true" />
           {copy.audioError}
         </p>
       )}
@@ -304,14 +301,14 @@ function SampleCard({
     <motion.article
       initial={reduceMotion ? false : { opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.25, ease: 'easeOut' }}
-      className="overflow-hidden rounded-2xl border-2 border-border bg-white shadow-sm"
+      transition={{ duration: 0.4, ease: CALM_EASE }}
+      className="flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-[0_1px_2px_rgba(0,0,0,0.04)]"
     >
       {sample.mediaType === 'photo' && (
         <button
           type="button"
           onClick={() => onPreview(sample)}
-          className="block w-full cursor-zoom-in bg-muted/60 text-left"
+          className="block w-full cursor-zoom-in bg-muted text-left"
           aria-label={`${copy.preview}: ${sample.name}`}
         >
           <img
@@ -330,44 +327,36 @@ function SampleCard({
 
       {sample.mediaType === 'audio' && <AudioSample sample={sample} copy={copy} />}
 
-      <div className="flex flex-col gap-3 p-4">
+      <div className="flex flex-1 flex-col gap-3 p-4">
         <div className="flex flex-wrap items-center gap-2">
-          <span
-            className={cn(
-              'inline-flex items-center rounded-lg border-2 px-2.5 py-1 text-sm font-bold',
-              LABEL_STYLES[sample.label]
-            )}
-          >
+          <span className={cn(TAG_CLASS, LABEL_STYLES[sample.label])}>
             {labelText(sample.label, copy)}
           </span>
-          <span className="inline-flex items-center rounded-lg border border-border bg-muted px-2.5 py-1 text-sm font-semibold text-foreground/80">
+          <span className="inline-flex items-center rounded-md bg-muted px-2 py-0.5 text-xs font-medium text-foreground/70">
             {langLabel(sample.language, copy)}
           </span>
-          <span className="inline-flex items-center rounded-lg border border-border bg-muted px-2.5 py-1 text-sm font-semibold text-foreground/80">
+          <span className="inline-flex items-center rounded-md bg-muted px-2 py-0.5 text-xs font-medium text-foreground/70">
             {mediaLabel(sample.mediaType, copy)}
           </span>
-          <span className="ml-auto text-sm font-medium text-foreground/50">{formatBytes(sample.sizeBytes)}</span>
+          <span className="ml-auto text-sm tabular-nums text-muted-foreground">
+            {formatBytes(sample.sizeBytes)}
+          </span>
         </div>
 
-        <div className="flex flex-col gap-1.5">
-          <p className="break-all font-mono text-sm text-foreground/55">{sample.name}</p>
+        <div className="flex flex-col gap-2">
+          <p className="break-all font-mono text-xs leading-relaxed text-muted-foreground">{sample.name}</p>
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-sm font-medium text-foreground/60">{copy.expected}:</span>
-            <span
-              className={cn(
-                'inline-flex items-center rounded-lg border-2 px-2.5 py-0.5 text-sm font-bold',
-                expectedStyle(sample.expected)
-              )}
-            >
+            <span className="text-sm font-medium text-muted-foreground">{copy.expected}:</span>
+            <span className={cn(TAG_CLASS, expectedStyle(sample.expected))}>
               {sample.expected}
             </span>
           </div>
         </div>
 
         <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1.5 text-sm">
-          <dt className="font-medium text-foreground/55">{copy.source}</dt>
+          <dt className="font-medium text-muted-foreground">{copy.source}</dt>
           <dd className="break-words text-foreground/80">{sample.source || '—'}</dd>
-          <dt className="font-medium text-foreground/55">{copy.licence}</dt>
+          <dt className="font-medium text-muted-foreground">{copy.licence}</dt>
           <dd className="break-words text-foreground/80">{sample.licence || '—'}</dd>
         </dl>
 
@@ -375,9 +364,9 @@ function SampleCard({
           href={url}
           target="_blank"
           rel="noreferrer"
-          className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border-2 border-border bg-white px-3 text-base font-medium text-primary transition-all hover:bg-muted active:scale-[0.98]"
+          className="mt-auto inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg border border-border bg-card px-3 text-sm font-medium text-foreground transition-colors duration-150 hover:bg-secondary"
         >
-          <ExternalLink className="h-4 w-4" aria-hidden="true" />
+          <ExternalLink className="h-[18px] w-[18px]" aria-hidden="true" />
           {copy.openFile}
         </a>
       </div>
@@ -403,38 +392,30 @@ function PreviewDialog({
         if (!open) onClose();
       }}
     >
-      <DialogContent className="w-[92vw] max-w-lg rounded-2xl border-2 border-border bg-white p-5 shadow-2xl">
-        <DialogHeader>
-          <DialogTitle className="pr-8 text-lg font-bold text-foreground">{copy.preview}</DialogTitle>
-          <DialogDescription className="break-all font-mono text-sm text-foreground/60">{sample.name}</DialogDescription>
+      <DialogContent className="w-[92vw] max-w-lg rounded-2xl border border-border bg-card p-5 shadow-[0_8px_24px_rgba(0,0,0,0.08)]">
+        <DialogHeader className="pr-8">
+          <DialogTitle>{copy.preview}</DialogTitle>
+          <DialogDescription className="break-all font-mono text-xs leading-relaxed">
+            {sample.name}
+          </DialogDescription>
         </DialogHeader>
         <img
           src={url}
           alt={`${labelText(sample.label, copy)} sample ${sample.name}`}
-          className="mt-3 max-h-[55vh] w-full rounded-xl border border-border bg-muted/50 object-contain"
+          className="mt-1 max-h-[55vh] w-full rounded-xl border border-border bg-muted object-contain"
         />
-        <div className="mt-3 flex flex-wrap items-center gap-2">
-          <span
-            className={cn(
-              'inline-flex items-center rounded-lg border-2 px-2.5 py-1 text-sm font-bold',
-              LABEL_STYLES[sample.label]
-            )}
-          >
+        <div className="mt-1 flex flex-wrap items-center gap-2">
+          <span className={cn(TAG_CLASS, LABEL_STYLES[sample.label])}>
             {labelText(sample.label, copy)}
           </span>
-          <span
-            className={cn(
-              'inline-flex items-center rounded-lg border-2 px-2.5 py-1 text-sm font-bold',
-              expectedStyle(sample.expected)
-            )}
-          >
+          <span className={cn(TAG_CLASS, expectedStyle(sample.expected))}>
             {sample.expected}
           </span>
         </div>
-        <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1.5 text-sm">
-          <dt className="font-medium text-foreground/55">{copy.source}</dt>
+        <dl className="mt-1 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1.5 text-sm">
+          <dt className="font-medium text-muted-foreground">{copy.source}</dt>
           <dd className="break-words text-foreground/80">{sample.source || '—'}</dd>
-          <dt className="font-medium text-foreground/55">{copy.licence}</dt>
+          <dt className="font-medium text-muted-foreground">{copy.licence}</dt>
           <dd className="break-words text-foreground/80">{sample.licence || '—'}</dd>
         </dl>
       </DialogContent>
@@ -452,24 +433,31 @@ function ErrorPanel({
   onRetry: () => void;
 }) {
   return (
-    <div className="flex flex-col items-center gap-4 rounded-2xl border-2 border-red-200 bg-red-50/70 p-6 text-center">
-      <AlertCircle className="h-10 w-10 text-red-700" aria-hidden="true" />
-      <div className="flex flex-col gap-1">
-        <h2 className="text-lg font-bold text-red-900">{copy.errorTitle}</h2>
-        <p className="text-base text-red-900/75">{copy.errorHint}</p>
+    <div className="flex flex-col items-center gap-4 rounded-2xl border border-border bg-card p-6 text-center sm:p-8">
+      <div className="flex w-full max-w-sm flex-col items-center gap-4">
+        <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-danger/10 text-danger">
+          <AlertCircle className="h-[18px] w-[18px]" aria-hidden="true" />
+        </div>
+        <div className="flex flex-col gap-1">
+          <h2 className="text-lg font-medium text-foreground">{copy.errorTitle}</h2>
+          <p className="text-sm leading-relaxed text-foreground/70">{copy.errorHint}</p>
+        </div>
+        <div
+          className="flex w-full flex-col gap-1 rounded-xl border border-border bg-background px-4 py-3 text-left"
+          dir="ltr"
+        >
+          <span className="text-sm font-medium text-muted-foreground">{copy.apiHint}</span>
+          <code className="font-mono text-sm font-medium text-foreground">python backend/app.py</code>
+        </div>
+        {detail && <p className="break-words text-sm text-danger">{detail}</p>}
+        <Button
+          onClick={onRetry}
+          className="min-h-[56px] w-full rounded-xl bg-primary px-5 text-base font-medium text-primary-foreground hover:bg-primary/90"
+        >
+          <RefreshCw className="h-[18px] w-[18px]" aria-hidden="true" />
+          {copy.retry}
+        </Button>
       </div>
-      <div className="flex w-full flex-col gap-1 rounded-xl border border-red-200 bg-white/85 px-4 py-3 text-left" dir="ltr">
-        <span className="text-sm font-medium text-foreground/60">{copy.apiHint}</span>
-        <code className="font-mono text-sm font-semibold text-foreground">python backend/app.py</code>
-      </div>
-      {detail && <p className="break-words text-sm text-red-900/70">{detail}</p>}
-      <Button
-        onClick={onRetry}
-        className="min-h-[56px] w-full rounded-2xl border-2 border-primary bg-primary text-base font-semibold text-primary-foreground transition-all hover:bg-primary/90 active:scale-[0.98]"
-      >
-        <RefreshCw className="h-5 w-5" aria-hidden="true" />
-        {copy.retry}
-      </Button>
     </div>
   );
 }
@@ -541,8 +529,8 @@ export default function DatasetPage() {
     fetchEvalSamples(
       {
         lang: langFilter || undefined,
-        mediaType: mediaFilter || undefined,
-        label: labelFilter || undefined,
+        mediaType: (mediaFilter || undefined) as EvalMediaType | undefined,
+        label: (labelFilter || undefined) as EvalLabel | undefined,
         limit: PAGE_SIZE,
         offset,
       },
@@ -583,34 +571,27 @@ export default function DatasetPage() {
     <motion.section
       initial={shouldReduceMotion ? false : { opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.25, ease: 'easeOut' }}
-      className="relative flex flex-1 flex-col gap-5 px-1 py-5"
+      transition={{ duration: 0.4, ease: CALM_EASE }}
+      className="flex flex-col gap-5 py-2"
     >
       {/* Header */}
-      <header className="flex flex-col gap-3 px-1">
-        <div className="flex items-center gap-3">
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border-2 border-primary bg-primary/10 text-primary">
-            <Database className="h-6 w-6" aria-hidden="true" />
-          </div>
-          <div className="flex min-w-0 flex-col">
-            <h1 className="text-2xl font-bold leading-tight text-foreground">{copy.title}</h1>
-            <p className="inline-flex items-center gap-1.5 text-sm font-medium text-foreground/60">
-              <span
-                className={cn('h-2 w-2 shrink-0 rounded-full', summary ? 'bg-green-600' : 'bg-foreground/30')}
-                aria-hidden="true"
-              />
-              {copy.liveNote}
-            </p>
-          </div>
-        </div>
-        <p className="text-base leading-relaxed text-foreground/75">{copy.subtitle}</p>
+      <header className="flex flex-col gap-2">
+        <h1 className="text-[28px] font-medium leading-tight text-foreground">{copy.title}</h1>
+        <p className="inline-flex items-center gap-2 text-sm text-muted-foreground">
+          <span
+            className={cn('h-2 w-2 shrink-0 rounded-full', summary ? 'bg-success' : 'bg-foreground/30')}
+            aria-hidden="true"
+          />
+          {copy.liveNote}
+        </p>
+        <p className="max-w-2xl text-base leading-relaxed text-foreground/70">{copy.subtitle}</p>
       </header>
 
       {initialLoading && (
-        <div className="flex flex-col items-center gap-3 rounded-2xl border-2 border-border bg-white p-8 text-center shadow-sm">
-          <Loader2 className="h-9 w-9 animate-spin text-primary" aria-hidden="true" />
-          <p className="text-lg font-semibold text-foreground">{copy.loading}</p>
-          <p className="text-sm text-foreground/60">{copy.loadingHint}</p>
+        <div className="flex flex-col items-center gap-3 rounded-2xl border border-border bg-card p-8 text-center">
+          <Loader2 className="h-[18px] w-[18px] animate-spin text-primary" aria-hidden="true" />
+          <p className="text-base font-medium text-foreground">{copy.loading}</p>
+          <p className="text-sm text-muted-foreground">{copy.loadingHint}</p>
         </div>
       )}
 
@@ -622,19 +603,11 @@ export default function DatasetPage() {
         <>
           {/* Snapshot */}
           <div className="grid grid-cols-2 gap-3">
-            <StatTile
-              icon={<Database className="h-5 w-5" aria-hidden="true" />}
-              label={copy.files}
-              value={String(summary.total)}
-            />
-            <StatTile
-              icon={<HardDrive className="h-5 w-5" aria-hidden="true" />}
-              label={copy.size}
-              value={formatBytes(summary.totalBytes)}
-            />
+            <StatTile label={copy.files} value={String(summary.total)} />
+            <StatTile label={copy.size} value={formatBytes(summary.totalBytes)} />
           </div>
 
-          <div className="flex flex-col gap-2.5 rounded-2xl border-2 border-border bg-white p-4 shadow-sm">
+          <div className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4">
             <SummaryRow
               label={copy.byFolder}
               entries={summary.counts.byFolder}
@@ -653,7 +626,7 @@ export default function DatasetPage() {
           </div>
 
           {/* Filters */}
-          <div className="flex flex-col gap-4 rounded-2xl border-2 border-border bg-white p-4 shadow-sm">
+          <div className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-4">
             <FilterGroup
               label={copy.filterLanguage}
               value={langFilter}
@@ -694,36 +667,38 @@ export default function DatasetPage() {
             <ErrorPanel copy={copy} detail={detailFor(listError)} onRetry={retry} />
           ) : data ? (
             <>
-              <div className="flex min-h-[28px] items-center justify-between gap-2 px-1">
-                <p className="text-base font-semibold text-foreground/80">
+              <div className="flex min-h-[32px] items-center justify-between gap-2">
+                <p className="text-sm tabular-nums text-muted-foreground">
                   {data.items.length > 0
                     ? copy.showing(data.offset + 1, data.offset + data.items.length, data.total)
                     : ''}
                 </p>
                 {loadingList && (
-                  <Loader2 className="h-5 w-5 shrink-0 animate-spin text-primary" aria-hidden="true" />
+                  <Loader2 className="h-[18px] w-[18px] shrink-0 animate-spin text-primary" aria-hidden="true" />
                 )}
               </div>
 
               {listError && (
-                <p role="alert" className="flex items-center gap-2 rounded-xl border-2 border-amber-200 bg-amber-50 px-3 py-2 text-sm font-medium text-amber-900">
-                  <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <p role="alert" className="flex items-center gap-2 rounded-xl border border-warning/30 bg-warning/10 px-4 py-3 text-sm text-warning">
+                  <AlertCircle className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
                   {detailFor(listError) ?? copy.errorTitle}
                 </p>
               )}
 
               {data.items.length === 0 ? (
-                <div className="flex flex-col items-center gap-4 rounded-2xl border-2 border-border bg-white p-8 text-center shadow-sm">
-                  <Database className="h-10 w-10 text-primary/60" aria-hidden="true" />
+                <div className="flex flex-col items-center gap-4 rounded-2xl border border-border bg-card p-8 text-center">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-secondary text-foreground/60">
+                    <Database className="h-[18px] w-[18px]" aria-hidden="true" />
+                  </div>
                   <div className="flex flex-col gap-1">
-                    <h2 className="text-lg font-bold text-foreground">{copy.emptyTitle}</h2>
+                    <h2 className="text-lg font-medium text-foreground">{copy.emptyTitle}</h2>
                     <p className="text-base text-foreground/70">{copy.emptyHint}</p>
                   </div>
                   {hasActiveFilters && (
                     <Button
                       onClick={clearFilters}
                       variant="outline"
-                      className="min-h-[52px] rounded-2xl border-2 border-primary bg-white px-6 text-base font-semibold text-primary transition-all hover:bg-muted active:scale-[0.98]"
+                      className="min-h-[48px] rounded-xl border border-border bg-card px-5 text-sm font-medium text-foreground hover:bg-secondary"
                     >
                       {copy.clearFilters}
                     </Button>
@@ -732,7 +707,7 @@ export default function DatasetPage() {
               ) : (
                 <div
                   className={cn(
-                    'flex flex-col gap-4 transition-opacity duration-200',
+                    'grid gap-4 transition-opacity duration-200 md:grid-cols-2',
                     loadingList && 'opacity-60'
                   )}
                   aria-busy={loadingList}
@@ -755,22 +730,22 @@ export default function DatasetPage() {
                     variant="outline"
                     onClick={() => goToOffset(Math.max(0, offset - PAGE_SIZE))}
                     disabled={offset === 0 || loadingList}
-                    className="min-h-[56px] flex-1 rounded-2xl border-2 border-border bg-white text-base font-semibold text-foreground transition-all hover:bg-muted active:scale-[0.98] disabled:opacity-40"
+                    className="min-h-[52px] flex-1 rounded-xl border border-border bg-card text-sm font-medium text-foreground hover:bg-secondary disabled:opacity-40"
                   >
-                    <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+                    <ChevronLeft className="h-[18px] w-[18px]" aria-hidden="true" />
                     {copy.prev}
                   </Button>
-                  <span className="shrink-0 text-sm font-semibold text-foreground/70">
+                  <span className="shrink-0 text-sm tabular-nums text-muted-foreground">
                     {copy.page(currentPage, totalPages)}
                   </span>
                   <Button
                     variant="outline"
                     onClick={() => goToOffset(offset + PAGE_SIZE)}
                     disabled={offset + PAGE_SIZE >= data.total || loadingList}
-                    className="min-h-[56px] flex-1 rounded-2xl border-2 border-border bg-white text-base font-semibold text-foreground transition-all hover:bg-muted active:scale-[0.98] disabled:opacity-40"
+                    className="min-h-[52px] flex-1 rounded-xl border border-border bg-card text-sm font-medium text-foreground hover:bg-secondary disabled:opacity-40"
                   >
                     {copy.next}
-                    <ChevronRight className="h-5 w-5" aria-hidden="true" />
+                    <ChevronRight className="h-[18px] w-[18px]" aria-hidden="true" />
                   </Button>
                 </div>
               )}

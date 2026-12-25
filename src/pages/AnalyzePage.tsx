@@ -6,6 +6,8 @@ import { useApp } from '../context/AppContext';
 import { t } from '../lib/i18n';
 import type { Lang } from '../lib/i18n';
 import { Button } from '../components/ui/button';
+import { CALM_EASE } from '../lib/animations';
+import ViewfinderCorners from '../components/ViewfinderCorners';
 
 const ERROR_COPY: Record<Lang, { title: string; balanceHint: string; tryAgain: string; backHome: string }> = {
   en: {
@@ -18,14 +20,14 @@ const ERROR_COPY: Record<Lang, { title: string; balanceHint: string; tryAgain: s
   ta: {
     title: 'சரிபார்ப்பை முடிக்க முடியவில்லை',
     balanceHint:
-      'நேரடி சரிபார்ப்பு சேவременно கロックされている. আব் ஆbriefly finally again',
+      'நேரடி சரிபார்ப்புச் சேவை தற்காலிகமாக கிடைக்கவில்லை. பிறகு மீண்டும் முயற்சிக்கவும். மெனுவில் உள்ள டெமோ முன்னமைவுகளில் தீர்ப்புத் திரைகளை இன்னும் பார்க்கலாம்.',
     tryAgain: 'மீண்டும் முயற்சி',
     backHome: 'முகப்புக்குத் திரும்பு',
   },
   hi: {
     title: 'जाँच पूरी नहीं हो सकी',
     balanceHint:
-      'लाइव जाँच सेवा में अभी क्रेडिट नहीं हैं। Resemble खाते में क्रेडिट जोड़ें, फिर दोबारा कोशिश करें। मेन्यू में Demo presets से वर्डिक्ट स्क्रीन का पूर्वावलोकन अभी भी कर सकते हैं।',
+      'लाइव जाँच सेवा अभी उपलब्ध नहीं है। कृपया बाद में फिर कोशिश करें। आप मेन्यू में डेमो प्रीसेट से वर्डिक्ट स्क्रीन का पूर्वावलोकन कर सकते हैं।',
     tryAgain: 'फिर कोशिश करें',
     backHome: 'होम पर वापस',
   },
@@ -37,7 +39,6 @@ export default function AnalyzePage() {
     isAnalyzing,
     currentResult,
     analysisError,
-    analysisErrorCode,
     retryAnalysis,
     clearResult,
     cancelAnalysis,
@@ -67,35 +68,43 @@ export default function AnalyzePage() {
     navigate('/');
   };
 
+  const entrance = shouldReduceMotion
+    ? {}
+    : {
+        initial: { opacity: 0, y: 8 },
+        animate: { opacity: 1, y: 0 },
+        transition: { duration: 0.4, ease: CALM_EASE },
+      };
+
   if (showError) {
     return (
       <motion.section
-        initial={shouldReduceMotion ? false : { opacity: 0, y: 8 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.25, ease: 'easeOut' }}
-        className="relative flex flex-1 flex-col items-center justify-center gap-6 py-10 px-2"
+        {...entrance}
+        className="flex flex-1 flex-col items-center justify-center py-8"
         aria-live="polite"
       >
-        <div className="flex w-full max-w-sm flex-col items-center gap-5 rounded-2xl border-2 border-red-200 bg-white p-6 text-center shadow-sm">
-          <div className="flex h-20 w-20 items-center justify-center rounded-full border-2 border-red-200 bg-red-50 text-red-700">
-            <AlertCircle className="h-10 w-10" aria-hidden="true" />
+        <div className="flex w-full max-w-md flex-col items-center gap-5 rounded-2xl border border-border bg-card p-6 text-center shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-danger/10 text-danger">
+            <AlertCircle className="h-[18px] w-[18px]" aria-hidden="true" />
           </div>
-          <h1 className="text-2xl font-bold leading-tight text-foreground">{copy.title}</h1>
-          <p className="break-words text-base leading-relaxed text-foreground/80">{analysisError}</p>
+          <h1 className="text-2xl font-medium leading-snug text-foreground">{copy.title}</h1>
+          <p className="break-words text-base leading-relaxed text-foreground/70">
+            {analysisError}
+          </p>
           <div className="flex w-full flex-col gap-3 pt-1">
             <Button
               onClick={retryAnalysis}
-              className="w-full min-h-[72px] rounded-2xl border-2 border-primary bg-primary text-lg font-medium text-primary-foreground hover:bg-primary/90 active:scale-[0.98] transition-all"
+              className="min-h-[72px] w-full rounded-xl bg-primary px-5 text-lg font-medium text-primary-foreground hover:bg-primary/90"
             >
-              <RotateCcw className="mr-3 h-6 w-6" aria-hidden="true" />
+              <RotateCcw className="h-[18px] w-[18px]" aria-hidden="true" />
               {copy.tryAgain}
             </Button>
             <Button
               variant="outline"
               onClick={handleBackHome}
-              className="w-full min-h-[64px] rounded-2xl border-2 border-primary bg-white text-lg font-medium text-primary hover:bg-muted active:scale-[0.98] transition-all"
+              className="min-h-[64px] w-full rounded-xl border border-border bg-card px-5 text-lg font-medium text-foreground hover:bg-secondary"
             >
-              <ArrowLeft className="mr-3 h-6 w-6" aria-hidden="true" />
+              <ArrowLeft className="h-[18px] w-[18px]" aria-hidden="true" />
               {copy.backHome}
             </Button>
           </div>
@@ -111,33 +120,33 @@ export default function AnalyzePage() {
 
   return (
     <motion.section
-      initial={shouldReduceMotion ? false : { opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.25, ease: 'easeOut' }}
-      className="relative flex flex-1 flex-col items-center justify-center gap-8 py-12 px-4"
+      {...entrance}
+      className="flex flex-1 flex-col items-center justify-center py-8"
     >
-      <div className="flex flex-col items-center gap-8 w-full max-w-sm">
-        <div className="flex flex-col items-center gap-6 text-center">
-          <div className="inline-flex items-center justify-center w-24 h-24 rounded-full border-2 border-primary bg-white/90 shadow-sm">
-            <Loader2 className="w-12 h-12 text-primary animate-spin" aria-hidden="true" />
+      <div className="relative w-full max-w-md">
+        <ViewfinderCorners />
+        <div className="flex flex-col items-center gap-6 rounded-2xl border border-border bg-card p-6 text-center shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+          <div className="flex h-12 w-12 items-center justify-center rounded-full bg-secondary text-primary">
+            <Loader2 className="h-[18px] w-[18px] animate-spin" aria-hidden="true" />
           </div>
 
-          <div className="flex flex-col gap-3">
-            <h2 className="text-2xl font-bold text-foreground leading-tight">
+          <div className="flex flex-col gap-2">
+            <h2 className="text-xl font-medium leading-snug text-foreground">
               {stepLabel}
             </h2>
-            <p className="text-xl font-medium text-foreground/80">
+            <p className="text-sm tabular-nums text-muted-foreground">
               {t('elapsedTime', lang)} {elapsedTime} {t('seconds', lang)}
             </p>
           </div>
-        </div>
 
-        <Button
-          onClick={cancelAnalysis}
-          className="w-full min-h-[72px] rounded-2xl border-2 border-primary bg-white text-lg font-medium text-primary hover:bg-muted active:scale-[0.98] transition-all"
-        >
-          {t('cancel', lang)}
-        </Button>
+          <Button
+            variant="outline"
+            onClick={cancelAnalysis}
+            className="min-h-[64px] w-full rounded-xl border border-border bg-card px-5 text-lg font-medium text-foreground hover:bg-secondary"
+          >
+            {t('cancel', lang)}
+          </Button>
+        </div>
       </div>
     </motion.section>
   );

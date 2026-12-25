@@ -52,10 +52,10 @@ export interface EvalCopy {
 }
 
 const EN: EvalCopy = {
-  dataset: 'Evaluation dataset',
-  title: 'Evaluation dataset',
+  dataset: 'Test samples',
+  title: 'Test samples',
   subtitle:
-    'Real test media kept beside the app, served live from the backend eval/ folder. Test-only — never used for training.',
+    'Real test media kept beside the app, served live from the backend eval/ folder. Used for testing only, never for training.',
   liveNote: 'Live from eval/manifest.csv',
   files: 'Files',
   size: 'Total size',
@@ -82,25 +82,25 @@ const EN: EvalCopy = {
   audioError: 'Could not play this audio.',
   openFile: 'Open file',
   preview: 'Preview',
-  loading: 'Loading the dataset…',
+  loading: 'Loading test samples…',
   loadingHint: 'Reading the backend eval/ folder',
-  errorTitle: 'Could not reach the dataset API',
+  errorTitle: 'Could not load the test samples',
   errorHint: 'Check that the Nova backend is running.',
   apiHint: 'Start the backend:',
   retry: 'Try again',
   emptyTitle: 'No samples match these filters',
-  emptyHint: 'Try another language, media type or label.',
+  emptyHint: 'Try another language, media type, or label.',
   clearFilters: 'Clear filters',
   showing: (from, to, total) => `Showing ${from}–${to} of ${total}`,
   page: (page, pages) => `Page ${page} of ${pages}`,
   prev: 'Previous',
   next: 'Next',
-  browseDataset: 'Browse the evaluation dataset',
+  browseDataset: 'Browse the test samples',
 };
 
 const TA: EvalCopy = {
-  dataset: 'மதிப்பீட்டுத் தொகுப்பு',
-  title: 'மதிப்பீட்டு தரவுத்தொகுப்பு',
+  dataset: 'சோதனை மாதிரிகள்',
+  title: 'சோதனை மாதிரிகள்',
   subtitle:
     'ஆப்பின் backend eval/ கோப்புறையிலிருந்து நேரடியாக வழங்கப்படும் சோதனை மீடியா. சோதனைக்கு மட்டுமே; பயிற்சிக்கு அல்ல.',
   liveNote: 'eval/manifest.csv இலிருந்து நேரடியாக',
@@ -112,7 +112,7 @@ const TA: EvalCopy = {
   filterMedia: 'மீடியா',
   filterLabel: 'வகைப்பாடு',
   all: 'அனைத்தும்',
-  english: 'English',
+  english: 'ஆங்கிலம்',
   tamil: 'தமிழ்',
   hindi: 'हिन्दी',
   photo: 'புகைப்படம்',
@@ -142,12 +142,12 @@ const TA: EvalCopy = {
   page: (page, pages) => `பக்கம் ${page} / ${pages}`,
   prev: 'முந்தையது',
   next: 'அடுத்தது',
-  browseDataset: 'மதிப்பீட்டு தரவுத்தொகுப்பைப் பார்',
+  browseDataset: 'சோதனை மாதிரிகளைப் பார்',
 };
 
 const HI: EvalCopy = {
-  dataset: 'मूल्यांकन डेटासेट',
-  title: 'मूल्यांकन डेटासेट',
+  dataset: 'परीक्षण नमूने',
+  title: 'परीक्षण नमूने',
   subtitle:
     'ऐप के backend eval/ फ़ोल्डर से सीधे परोसा जाने वाला असली परीक्षण मीडिया। केवल परीक्षण के लिए; प्रशिक्षण के लिए नहीं।',
   liveNote: 'सीधे eval/manifest.csv से',
@@ -159,7 +159,7 @@ const HI: EvalCopy = {
   filterMedia: 'मीडिया',
   filterLabel: 'लेबल',
   all: 'सभी',
-  english: 'English',
+  english: 'अंग्रेज़ी',
   tamil: 'தமிழ்',
   hindi: 'हिन्दी',
   photo: 'फ़ोटो',
@@ -189,7 +189,7 @@ const HI: EvalCopy = {
   page: (page, pages) => `पृष्ठ ${page} / ${pages}`,
   prev: 'पिछला',
   next: 'अगला',
-  browseDataset: 'मूल्यांकन डेटासेट देखें',
+  browseDataset: 'परीक्षण नमूने देखें',
 };
 
 export function getEvalCopy(lang: Lang): EvalCopy {

@@ -1,59 +1,60 @@
 import { useState } from 'react';
 import { Menu } from 'lucide-react';
 import { useApp } from '../context/AppContext';
-import { t } from '../lib/i18n';
+import { LANG_NAMES, t } from '../lib/i18n';
 import logoSrc from '../assets/logo.svg';
 
 interface HeaderProps {
+  menuOpen: boolean;
   onMenuClick: () => void;
 }
 
-export default function Header({ onMenuClick }: HeaderProps) {
+export default function Header({ menuOpen, onMenuClick }: HeaderProps) {
   const { lang } = useApp();
   const [logoError, setLogoError] = useState(false);
 
   return (
-    <header className="w-full bg-white/75 backdrop-blur-md border-b border-white/60 px-4 py-2.5 shadow-[0_4px_18px_-10px_rgba(23,23,32,0.35)]">
-      <div className="flex items-center justify-between gap-3 max-w-3xl mx-auto">
-        {/* Left: App title with logo */}
-        <div className="flex items-center gap-2 flex-1 min-w-0">
+    <header className="border-b border-border bg-background/95 backdrop-blur-sm">
+      <div className="mx-auto flex w-full max-w-5xl items-center justify-between gap-4 px-5 py-3 sm:px-8 lg:px-12">
+        <div className="flex min-w-0 flex-1 items-center gap-3">
           <button
             type="button"
             onClick={onMenuClick}
-            className="flex items-center justify-center w-11 h-11 rounded-xl border border-white/80 bg-white text-foreground shadow-[0_3px_10px_-4px_rgba(123,47,247,0.35)] hover:bg-muted active:scale-[0.95] transition-all shrink-0"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-border bg-card text-foreground/70 transition-colors duration-150 hover:bg-secondary hover:text-foreground"
             aria-label="Open menu"
-            aria-expanded="false"
+            aria-expanded={menuOpen}
+            aria-controls="app-menu"
           >
-            <Menu className="w-5 h-5" aria-hidden="true" />
+            <Menu className="h-[18px] w-[18px]" aria-hidden="true" />
           </button>
-          <div className="flex items-center gap-2">
+          <div className="flex min-w-0 items-center gap-2.5">
             {!logoError ? (
               <img
                 src={logoSrc}
                 alt=""
-                className="w-9 h-9 drop-shadow-sm"
+                className="h-8 w-8 shrink-0"
                 onError={() => setLogoError(true)}
                 aria-hidden="true"
               />
             ) : (
-              <div className="w-9 h-9 rounded-xl logo-tile flex items-center justify-center" aria-hidden="true">
-                <span className="text-white font-bold text-xl">N</span>
+              <div
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary text-base font-medium text-primary-foreground"
+                aria-hidden="true"
+              >
+                N
               </div>
             )}
-            <h1 className="text-xl font-extrabold wordmark-gradient truncate leading-tight">
+            <span className="truncate text-lg font-medium leading-none text-foreground">
               {t('appName', lang)}
-            </h1>
+            </span>
           </div>
         </div>
 
-        {/* Right: Language indicator only (compact) */}
-        <div className="flex items-center gap-2 shrink-0">
-          <div className="flex items-center gap-1.5 rounded-full bg-white/90 px-3.5 py-1.5 shadow-[0_3px_10px_-4px_rgba(255,45,120,0.4)]" aria-label={t('selectLanguage', lang)}>
-            <span className="w-2 h-2 rounded-full inline-block" style={{ background: 'var(--grad-trust)' }} aria-hidden="true" />
-            <span className="text-sm font-semibold text-foreground uppercase tracking-wide">
-              {lang.toUpperCase()}
-            </span>
-          </div>
+        <div
+          className="shrink-0 text-sm font-medium text-foreground/70"
+          aria-label={t('selectLanguage', lang)}
+        >
+          {LANG_NAMES[lang]}
         </div>
       </div>
     </header>

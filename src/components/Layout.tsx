@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { useState, useEffect, useRef } from 'react';
+import { useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { createScrimVariants, createDrawerVariants } from '../lib/animations';
 import Header from './Header';
@@ -7,98 +7,48 @@ import FamilyContactModal from './FamilyContactModal';
 import DemoPresetsDrawer from './DemoPresetsDrawer';
 import Drawer from './Drawer';
 import { cn } from '../lib/utils';
-import heroVideoSrc from '../assets/nova-hero.mp4';
-import heroPosterSrc from '../assets/nova-hero-poster.jpg';
-import { HeroSettledProvider } from '../context/HeroStatusContext';
 
 export default function Layout({ children }: { children: ReactNode }) {
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [isWide, setIsWide] = useState(false);
-  const [videoError, setVideoError] = useState(false);
-  const [videoEnded, setVideoEnded] = useState(false);
-  const videoRef = useRef<HTMLVideoElement>(null);
   const shouldReduceMotion = useReducedMotion() ?? false;
 
-  const heroSettled = shouldReduceMotion || videoError || videoEnded;
-
-  // Detect wide screen for drawer direction
-  useEffect(() => {
-    const checkWidth = () => {
-      setIsWide(window.innerWidth >= 640);
-    };
-    checkWidth();
-    window.addEventListener('resize', checkWidth);
-    return () => window.removeEventListener('resize', checkWidth);
-  }, []);
-
   const scrimVariants = createScrimVariants(shouldReduceMotion, drawerOpen);
-  const drawerVariants = createDrawerVariants(shouldReduceMotion, drawerOpen, isWide);
+  const drawerVariants = createDrawerVariants(shouldReduceMotion, drawerOpen);
 
   const closeDrawer = () => setDrawerOpen(false);
 
-  useEffect(() => {
-    const video = videoRef.current;
-    if (!video) return;
-    const handleEnded = () => {
-      video.pause();
-      setVideoEnded(true);
-    };
-    video.addEventListener('ended', handleEnded);
-    return () => video.removeEventListener('ended', handleEnded);
-  }, [shouldReduceMotion, videoError, videoEnded]);
-
   return (
-    <HeroSettledProvider value={heroSettled}>
-      <div className="min-h-screen w-full bg-background flex justify-center overflow-x-hidden relative">
-        {/* Full-viewport hero video background */}
-        <div className="fixed inset-0 z-0 overflow-hidden bg-background" aria-hidden="true">
-          {heroSettled ? (
-            <img src={heroPosterSrc} alt="" className="absolute inset-0 h-full w-full object-cover" />
-          ) : (
-            <video
-              ref={videoRef}
-              src={heroVideoSrc}
-              poster={heroPosterSrc}
-              muted
-              playsInline
-              autoPlay
-              preload="auto"
-              onError={() => setVideoError(true)}
-              className="absolute inset-0 h-full w-full object-cover"
-            />
-          )}
-          <div className="absolute inset-0 bg-gradient-to-b from-background/15 via-transparent to-background/45" />
-        </div>
+    <div className="relative min-h-screen w-full overflow-x-hidden bg-background text-foreground">
+      {/* Quiet top bar */}
+      <div className="fixed inset-x-0 top-0 z-50">
+        <Header menuOpen={drawerOpen} onMenuClick={() => setDrawerOpen(true)} />
+      </div>
 
-      {/* Layer 2: Directional scrims - bottom-up on narrow, left-to-right on wide */}
+      {/* Scrim */}
       <motion.div
-        className="fixed inset-0 bg-black/50 z-40 pointer-events-none"
+        className="fixed inset-0 z-40 bg-foreground/30"
         variants={scrimVariants}
         initial="initial"
         animate="animate"
         exit="exit"
-        style={{ opacity: drawerOpen ? 0.32 : 0 }}
+        style={{ pointerEvents: drawerOpen ? 'auto' : 'none' }}
         onClick={closeDrawer}
         aria-hidden="true"
       />
 
-      {/* Layer 3: Single slim top bar with drawer toggle */}
-      <div className="fixed top-0 left-0 right-0 z-50">
-        <Header onMenuClick={() => setDrawerOpen(true)} />
-      </div>
-
-      {/* Layer 4: Scrollable foreground dock — full-bleed, content centered on a readable width */}
-      <div className="relative z-10 w-full min-h-screen flex flex-col pt-20 pb-safe">
-        <main className="flex-1 mx-auto w-full max-w-3xl flex flex-col gap-6 px-6 sm:px-8 py-6">
+      {/* Content */}
+      <div className="relative z-10 flex min-h-screen w-full flex-col pt-24 pb-safe">
+        <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-8 px-5 py-6 sm:px-8 lg:px-12">
           {children}
         </main>
       </div>
 
-      {/* Collapsible Drawer - slides left-to-right on wide, bottom-up on narrow */}
+      {/* Bottom-sheet menu */}
       <motion.aside
+        id="app-menu"
         className={cn(
-          'fixed z-50 rounded-t-2xl border-2 border-border bg-card shadow-2xl',
-          isWide ? 'right-0 top-16 h-[calc(100vh-4rem)] w-[320px] max-w-[85vw]' : 'left-0 right-0 bottom-0 h-auto max-h-[70vh]'
+          'fixed bottom-0 left-0 right-0 z-50 mx-auto w-full max-w-lg rounded-t-[20px] border border-b-0 border-border bg-card shadow-[0_8px_24px_rgba(0,0,0,0.08)]',
+          'max-h-[85vh]'
         )}
         variants={drawerVariants}
         initial="initial"
@@ -107,13 +57,17 @@ export default function Layout({ children }: { children: ReactNode }) {
         role="dialog"
         aria-label="Menu"
         aria-modal="true"
+        aria-hidden={!drawerOpen}
+        style={{
+          pointerEvents: drawerOpen ? 'auto' : 'none',
+          visibility: drawerOpen ? 'visible' : 'hidden',
+        }}
       >
         <Drawer onClose={closeDrawer} />
       </motion.aside>
 
-        <FamilyContactModal />
-        <DemoPresetsDrawer />
-      </div>
-    </HeroSettledProvider>
+      <FamilyContactModal />
+      <DemoPresetsDrawer />
+    </div>
   );
 }

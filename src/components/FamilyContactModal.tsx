@@ -1,5 +1,4 @@
 import { useState, useEffect } from 'react';
-import { Users } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { t } from '../lib/i18n';
 import {
@@ -54,26 +53,15 @@ export default function FamilyContactModal() {
 
   return (
     <Dialog open={familyModalOpen} onOpenChange={setFamilyModalOpen}>
-      <DialogContent className="sm:max-w-md max-w-[92vw] rounded-3xl border-2 border-border bg-white p-6 shadow-[0_24px_60px_-24px_rgba(14,116,196,0.45)]">
-        <DialogHeader className="space-y-3">
-          <div className="flex items-center gap-3">
-            <span className="chip-gradient w-11 h-11 rounded-2xl flex items-center justify-center text-white shrink-0" aria-hidden="true">
-              <Users className="w-6 h-6" />
-            </span>
-            <div className="min-w-0">
-              <DialogTitle className="wordmark-gradient text-2xl font-extrabold">
-                {t('trustedFamily', lang)}
-              </DialogTitle>
-              <DialogDescription className="text-base text-foreground/70">
-                {t('trustedFamilyHint', lang)}
-              </DialogDescription>
-            </div>
-          </div>
+      <DialogContent className="w-[92vw] max-w-md rounded-2xl border border-border bg-card p-6 shadow-[0_8px_24px_rgba(0,0,0,0.08)]">
+        <DialogHeader className="pr-8">
+          <DialogTitle>{t('trustedFamily', lang)}</DialogTitle>
+          <DialogDescription>{t('trustedFamilyHint', lang)}</DialogDescription>
         </DialogHeader>
 
-        <div className="flex flex-col gap-5 py-4">
+        <div className="flex flex-col gap-4 py-2">
           <div className="flex flex-col gap-2">
-            <Label htmlFor="family-name" className="text-lg font-medium text-foreground">
+            <Label htmlFor="family-name" className="text-base font-medium text-foreground">
               {t('contactName', lang)}
             </Label>
             <Input
@@ -81,12 +69,12 @@ export default function FamilyContactModal() {
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Rajesh"
-              className="min-h-[72px] rounded-2xl border-2 border-border bg-white px-4 text-lg text-foreground placeholder:text-foreground/40 focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-0"
+              className="min-h-[56px] rounded-xl border border-border bg-background px-4 text-base text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-0"
             />
           </div>
 
           <div className="flex flex-col gap-2">
-            <Label htmlFor="family-phone" className="text-lg font-medium text-foreground">
+            <Label htmlFor="family-phone" className="text-base font-medium text-foreground">
               {t('contactPhone', lang)}
             </Label>
             <Input
@@ -95,22 +83,22 @@ export default function FamilyContactModal() {
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               placeholder="+91 98765 43210"
-              className="min-h-[72px] rounded-2xl border-2 border-border bg-white px-4 text-lg text-foreground placeholder:text-foreground/40 focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-0"
+              className="min-h-[56px] rounded-xl border border-border bg-background px-4 text-base text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-0"
             />
           </div>
 
           {showSaved && (
-            <p className="text-center text-lg font-medium text-green-700">
+            <p role="status" className="text-sm font-medium text-success">
               {t('saved', lang)}
             </p>
           )}
         </div>
 
-        <DialogFooter className="flex-col gap-3 sm:flex-col">
+        <DialogFooter className="flex-col gap-2 sm:flex-col">
           <Button
             onClick={handleSave}
             disabled={!name.trim() || !phone.trim()}
-            className="w-full min-h-[72px] rounded-2xl border-2 border-primary bg-primary text-lg font-medium text-primary-foreground hover:bg-primary/90 active:scale-[0.98] transition-all disabled:opacity-50 disabled:active:scale-100"
+            className="min-h-[56px] w-full rounded-xl bg-primary px-5 text-base font-medium text-primary-foreground hover:bg-primary/90"
           >
             {t('saveContact', lang)}
           </Button>
@@ -119,7 +107,7 @@ export default function FamilyContactModal() {
             <Button
               variant="outline"
               onClick={handleRemove}
-              className="w-full min-h-[72px] rounded-2xl border-2 border-border bg-white text-lg font-medium text-foreground hover:bg-muted active:scale-[0.98] transition-all"
+              className="min-h-[56px] w-full rounded-xl border border-border bg-card px-5 text-base font-medium text-foreground hover:bg-secondary"
             >
               {t('delete', lang)}
             </Button>
@@ -128,7 +116,7 @@ export default function FamilyContactModal() {
           <Button
             variant="ghost"
             onClick={() => setFamilyModalOpen(false)}
-            className="w-full min-h-[72px] rounded-2xl text-lg font-medium text-foreground hover:bg-muted active:scale-[0.98] transition-all"
+            className="min-h-[48px] w-full rounded-xl px-5 text-base font-medium text-foreground/70 hover:bg-secondary hover:text-foreground"
           >
             {t('close', lang)}
           </Button>

@@ -34,53 +34,47 @@ export default function DemoPresetsDrawer() {
 
   return (
     <Dialog open={showDemoPresets} onOpenChange={setShowDemoPresets}>
-      <DialogContent className="sm:max-w-md max-w-[92vw] rounded-2xl border-2 border-border bg-white p-6 shadow-xl">
-        <DialogHeader className="flex items-center justify-between mb-4">
-          <DialogTitle className="text-xl font-bold text-foreground">
-            {t('demoPresets', lang)}
-          </DialogTitle>
-          <button
-            type="button"
-            onClick={() => setShowDemoPresets(false)}
-            className="p-2 rounded-xl text-foreground/70 hover:bg-muted active:scale-[0.95] transition-all"
-            aria-label={t('close', lang)}
-          >
-            ×
-          </button>
+      <DialogContent className="w-[92vw] max-w-md rounded-2xl border border-border bg-card p-6 shadow-[0_8px_24px_rgba(0,0,0,0.08)]">
+        <DialogHeader className="pr-8">
+          <DialogTitle>{t('demoPresets', lang)}</DialogTitle>
         </DialogHeader>
 
         <div className="flex flex-col gap-3">
           <Button
             onClick={() => runPreset('REAL')}
-            className="w-full min-h-[72px] rounded-2xl border-2 border-primary bg-primary text-lg font-medium text-primary-foreground hover:bg-primary/90 active:scale-[0.98] transition-all"
+            className="min-h-[64px] w-full rounded-xl bg-primary px-5 text-base font-medium text-primary-foreground hover:bg-primary/90"
           >
             {t('presetReal', lang)}
           </Button>
           <Button
+            variant="outline"
             onClick={() => runPreset('CAUTION')}
-            className="w-full min-h-[72px] rounded-2xl border-2 border-border bg-white text-lg font-medium text-primary hover:bg-muted active:scale-[0.98] transition-all"
+            className="min-h-[64px] w-full rounded-xl border border-border bg-card px-5 text-base font-medium text-foreground hover:bg-secondary"
           >
             {t('presetCaution', lang)}
           </Button>
           <Button
+            variant="outline"
             onClick={() => runPreset('LIKELY_AI')}
-            className="w-full min-h-[72px] rounded-2xl border-2 border-border bg-white text-lg font-medium text-primary hover:bg-muted active:scale-[0.98] transition-all"
+            className="min-h-[64px] w-full rounded-xl border border-border bg-card px-5 text-base font-medium text-foreground hover:bg-secondary"
           >
             {t('presetLikelyAI', lang)}
           </Button>
         </div>
 
-        <div className="mt-4 pt-4 border-t border-border">
+        <div className="mt-2 border-t border-border pt-4">
           <Button
+            variant="outline"
             onClick={() => setIsOfflineDemo(!isOfflineDemo)}
+            aria-pressed={isOfflineDemo}
             className={cn(
-              'w-full min-h-[72px] rounded-2xl border-2 text-lg font-medium active:scale-[0.98] transition-all',
+              'min-h-[56px] w-full rounded-xl border px-5 text-base font-medium',
               isOfflineDemo
                 ? 'border-primary bg-primary text-primary-foreground hover:bg-primary/90'
-                : 'border-border bg-white text-foreground hover:bg-muted'
+                : 'border-border bg-card text-foreground hover:bg-secondary'
             )}
           >
-            {isOfflineDemo ? 'Offline: ON' : 'Offline: OFF'}
+            {isOfflineDemo ? 'Offline: on' : 'Offline: off'}
           </Button>
         </div>
       </DialogContent>
