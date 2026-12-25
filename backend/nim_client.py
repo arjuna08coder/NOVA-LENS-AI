@@ -37,7 +37,6 @@ from config import (
     THRESHOLD_CAUTION,
     THRESHOLD_LIKELY_AI,
     CORS_ORIGINS,
-    NIM_KEY_REQUIRED,
     AUDIO_ONNX_MODEL,
     IMAGE_ONNX_MODEL,
     ONNX_PROVIDERS,
@@ -69,10 +68,13 @@ def _get_nvidia_headers() -> Dict[str, str]:
 # Helper: build the NIM payload for each media type
 # ---------------------------------------------------------------------------
 
-def _parse_chat_kwargs(raw: str) -> dict:
-    """Parse the NIM_CHAT_KWARGS env var string into a dict."""
+def _parse_chat_kwargs(raw: Any) -> dict:
+    """Parse NIM_CHAT_KWARGS (dict or JSON string) into a dict."""
+    if isinstance(raw, dict):
+        return raw
     try:
-        return json.loads(raw)
+        parsed = json.loads(raw)
+        return parsed if isinstance(parsed, dict) else {"enable_thinking": False}
     except (json.JSONDecodeError, TypeError):
         return {"enable_thinking": False}
 

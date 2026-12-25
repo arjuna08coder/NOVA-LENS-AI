@@ -189,7 +189,9 @@ def test_voice_fallback_to_gemini_on_nim_502(client, monkeypatch):
     assert data["engine"] == "gemini"
 
 
-def test_error_status_mapping(client):
+def test_error_status_mapping(client, monkeypatch):
+    # Disable local ONNX fallback so upstream HTTP error codes are exercised deterministically.
+    monkeypatch.setattr(config, "IMAGE_ONNX_MODEL", "__missing_onnx__")
     cases = [
         (422, 422, "NIM_CONTENT_SAFETY"),
         (429, 429, "RATE_LIMITED"),
