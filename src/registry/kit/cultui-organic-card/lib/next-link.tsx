@@ -1,6 +1,6 @@
 import type { AnchorHTMLAttributes } from 'react'
 
-type Props = AnchorHTMLAttributes<HTMLAnchorElement> & { href: string | { pathname?: string }; prefetch?: boolean }
+type Props = Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'href'> & { href: string | { pathname?: string }; prefetch?: boolean }
 
 export default function Link({ href, prefetch, ...rest }: Props) {
   void prefetch

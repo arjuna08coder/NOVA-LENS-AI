@@ -1,9 +1,10 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
-import { Users, History, LogIn, Settings, X } from 'lucide-react';
+import { Users, History, LogIn, Settings, X, Database } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { LANG_NAMES, t } from '../lib/i18n';
 import type { Lang } from '../lib/i18n';
+import { getEvalCopy } from '../lib/evalCopy';
 import { cn } from '../lib/utils';
 import { useState } from 'react';
 
@@ -27,6 +28,11 @@ export default function Drawer({ onClose }: DrawerProps) {
 
   const handleHistory = () => {
     navigate('/history');
+    onClose();
+  };
+
+  const handleDataset = () => {
+    navigate('/dataset');
     onClose();
   };
 
@@ -154,6 +160,21 @@ export default function Drawer({ onClose }: DrawerProps) {
                 <History className="w-5 h-5" />
               </span>
               <span>{t('historyTitle', lang)}</span>
+            </div>
+            <span className="text-foreground/40" aria-hidden="true">›</span>
+          </button>
+        </section>
+
+        {/* Evaluation dataset */}
+        <section aria-labelledby="dataset-heading">
+          <button
+            type="button"
+            onClick={handleDataset}
+            className="w-full flex items-center justify-between gap-3 rounded-2xl border-2 border-border bg-card min-h-[72px] px-4 py-3 text-lg font-medium text-foreground hover:bg-muted active:scale-[0.98] transition-all"
+          >
+            <div className="flex items-center gap-3">
+              <Database className="w-6 h-6 shrink-0" aria-hidden="true" />
+              <span>{getEvalCopy(lang).dataset}</span>
             </div>
             <span className="text-foreground/40" aria-hidden="true">›</span>
           </button>

@@ -17,7 +17,7 @@ export default function Layout({ children }: { children: ReactNode }) {
   const [videoError, setVideoError] = useState(false);
   const [videoEnded, setVideoEnded] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
-  const shouldReduceMotion = useReducedMotion();
+  const shouldReduceMotion = useReducedMotion() ?? false;
 
   const heroSettled = shouldReduceMotion || videoError || videoEnded;
 

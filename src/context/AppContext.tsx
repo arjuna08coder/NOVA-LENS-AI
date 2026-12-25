@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import type { Lang } from '../lib/i18n';
 import { DEFAULT_LANG } from '../lib/i18n';
 import type { AnalysisResult, Verdict } from '../lib/api';
-import { analyzeMedia, getAnalysingStepLabel } from '../lib/api';
+import { AnalyzeError, analyzeMedia, getAnalysingStepLabel } from '../lib/api';
 import {
   getStoredLanguage,
   setStoredLanguage,
@@ -13,6 +13,14 @@ import {
   saveCheck,
   type TrustedContact,
 } from '../lib/localData';
+
+export interface StartAnalysisPayload {
+  mediaType: 'photo' | 'video' | 'voice';
+  /** The picked photo / video / voice note, uploaded to POST /analyze. */
+  file?: File;
+  /** Only set by the demo-preset drawer (previews a verdict screen). */
+  demoPreset?: Verdict;
+}
 
 interface AppContextValue {
   lang: Lang;
@@ -31,7 +39,11 @@ interface AppContextValue {
   currentMediaType: 'photo' | 'video' | 'voice' | null;
   currentResult: AnalysisResult | null;
   analysisError: string | null;
-  startAnalysis: (payload: { mediaType: 'photo' | 'video' | 'voice'; demoPreset?: Verdict; file?: File }) => void;
+  /** Machine-readable code from the backend (for example NIM_CONTENT_SAFETY). */
+  analysisErrorCode: string | null;
+  startAnalysis: (payload: StartAnalysisPayload) => void;
+  /** Run the last check again (same file, current language). */
+  retryAnalysis: () => void;
   cancelAnalysis: () => void;
   clearResult: () => void;
 
@@ -66,11 +78,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [currentMediaType, setCurrentMediaType] = useState<'photo' | 'video' | 'voice' | null>(null);
   const [currentResult, setCurrentResult] = useState<AnalysisResult | null>(null);
   const [analysisError, setAnalysisError] = useState<string | null>(null);
+  const [analysisErrorCode, setAnalysisErrorCode] = useState<string | null>(null);
 
   const [showDemoPresets, setShowDemoPresets] = useState(false);
   const [isOfflineDemo, setIsOfflineDemo] = useState(false);
 
   const abortRef = useRef<AbortController | null>(null);
+  const lastRequestRef = useRef<StartAnalysisPayload | null>(null);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const stepTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
@@ -83,7 +97,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
       clearInterval(stepTimerRef.current);
       stepTimerRef.current = null;
     }
-    abortRef.current = null;
   }, []);
 
   useEffect(() => {
@@ -108,12 +121,20 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setTrustedContactState(null);
   }, []);
 
-  const startAnalysis = useCallback(
-    ({ mediaType, demoPreset, file }: { mediaType: 'photo' | 'video' | 'voice'; demoPreset?: Verdict; file?: File }) => {
+  const runAnalysis = useCallback(
+    (payload: StartAnalysisPayload, remember: boolean) => {
+      const { mediaType, file, demoPreset } = payload;
+      if (remember) lastRequestRef.current = payload;
+
+      // A new run replaces any check still in flight.
+      if (abortRef.current) abortRef.current.abort();
+      cleanup();
+
       setCurrentMediaType(mediaType);
       setIsAnalyzing(true);
       setCurrentResult(null);
       setAnalysisError(null);
+      setAnalysisErrorCode(null);
       setElapsedTime(0);
       setStepIndex(0);
 
@@ -128,27 +149,49 @@ export function AppProvider({ children }: { children: ReactNode }) {
         setStepIndex((i) => i + 1);
       }, 2500);
 
-      analyzeMedia({ mediaType, lang, demoPreset, file, signal: controller.signal })
+      const settle = () => {
+        if (abortRef.current === controller) {
+          abortRef.current = null;
+          cleanup();
+        }
+      };
+
+      analyzeMedia({ mediaType, lang, file, demoPreset, signal: controller.signal })
         .then((result) => {
-          if (!controller.signal.aborted) {
-            setCurrentResult(result);
-            saveCheck(mediaType, result);
-            setIsAnalyzing(false);
-            cleanup();
-          }
+          // Ignore a run that was cancelled or replaced by a newer one.
+          if (controller.signal.aborted || abortRef.current !== controller) return;
+          setCurrentResult(result);
+          saveCheck(mediaType, result);
+          setAnalysisError(null);
+          setAnalysisErrorCode(null);
+          setIsAnalyzing(false);
+          settle();
         })
         .catch((err) => {
-          if (controller.signal.aborted && (err as Error).message === 'Analysis cancelled') {
+          if (abortRef.current !== controller) return;
+          if (controller.signal.aborted) {
             setAnalysisError('cancelled');
+            setAnalysisErrorCode(null);
           } else {
             setAnalysisError((err as Error).message || 'failed');
+            setAnalysisErrorCode(err instanceof AnalyzeError ? err.code : null);
           }
           setIsAnalyzing(false);
-          cleanup();
+          settle();
         });
     },
     [lang, cleanup]
   );
+
+  const startAnalysis = useCallback(
+    (payload: StartAnalysisPayload) => runAnalysis(payload, true),
+    [runAnalysis]
+  );
+
+  const retryAnalysis = useCallback(() => {
+    const last = lastRequestRef.current;
+    if (last) runAnalysis(last, true);
+  }, [runAnalysis]);
 
   const cancelAnalysis = useCallback(() => {
     if (abortRef.current) {
@@ -159,6 +202,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const clearResult = useCallback(() => {
     setCurrentResult(null);
     setAnalysisError(null);
+    setAnalysisErrorCode(null);
     setCurrentMediaType(null);
     setElapsedTime(0);
     setStepIndex(0);
@@ -185,7 +229,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
     currentMediaType,
     currentResult,
     analysisError,
+    analysisErrorCode,
     startAnalysis,
+    retryAnalysis,
     cancelAnalysis,
     clearResult,
     showDemoPresets,

@@ -187,6 +187,7 @@ def lens_lookup():
     return jsonify(result), 200
 
 
+# Analyze endpoint
 @app.route("/analyze", methods=["POST", "OPTIONS"])
 def analyze():
     if request.method == "OPTIONS":
@@ -247,6 +248,7 @@ def analyze():
     if not available_providers():
         return jsonify(error="No AI provider is configured on the server.", code="NO_PROVIDER"), 503
 
+    # Submit the media for detection via the new NIM-backed client.
     try:
         if media_type == "photo":
             forensics = inspect_image_forensics(raw_bytes)

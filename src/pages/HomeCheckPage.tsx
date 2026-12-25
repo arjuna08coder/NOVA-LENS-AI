@@ -1,10 +1,11 @@
 import * as React from 'react';
 import { useRef, useCallback, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
-import { Camera, Mic } from 'lucide-react';
+import { Camera, Database, Mic } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { t } from '../lib/i18n';
+import { getEvalCopy } from '../lib/evalCopy';
 import { Button } from '../components/ui/button';
 import { createSettleVariants } from '../lib/animations';
 import { useHeroSettled } from '../context/HeroStatusContext';
@@ -15,7 +16,7 @@ export default function HomeCheckPage() {
   const { lang, startAnalysis, trustedContact } = useApp();
   const photoVideoRef = useRef<HTMLInputElement>(null);
   const voiceRef = useRef<HTMLInputElement>(null);
-  const shouldReduceMotion = useReducedMotion();
+  const shouldReduceMotion = useReducedMotion() ?? false;
   const [logoError, setLogoError] = useState(false);
   const heroSettled = useHeroSettled();
 
@@ -45,9 +46,9 @@ export default function HomeCheckPage() {
   return (
     <section className="relative z-10 flex flex-col flex-1 overflow-hidden rounded-2xl">
       <motion.div
-        variants={settleVariants}
-        initial="initial"
-        animate="animate"
+        initial={shouldReduceMotion ? false : { opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.25, ease: 'easeOut' }}
         className="flex flex-col gap-6 px-1 flex-1 justify-center"
       >
         {/* Logo / App Name with fallback */}
@@ -116,6 +117,15 @@ export default function HomeCheckPage() {
         <p className="text-center text-sm font-medium text-foreground/60 mt-2 px-2">
           {t('loginOptional', lang)}
         </p>
+
+        {/* Secondary route to the evaluation dataset (real samples via /eval API) */}
+        <Link
+          to="/dataset"
+          className="mx-auto -mt-2 inline-flex min-h-[48px] items-center justify-center gap-2 rounded-2xl border-2 border-border bg-card/95 px-5 py-2 text-base font-medium text-foreground transition-all hover:bg-muted active:scale-[0.98]"
+        >
+          <Database className="h-5 w-5 shrink-0" aria-hidden="true" />
+          {getEvalCopy(lang).browseDataset}
+        </Link>
       </motion.div>
     </section>
   );
