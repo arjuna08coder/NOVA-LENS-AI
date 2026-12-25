@@ -30,7 +30,7 @@ export default function HomeCheckPage() {
         else if (file.type.startsWith('image/')) mediaType = 'photo';
       }
 
-      startAnalysis({ mediaType });
+      startAnalysis({ mediaType, file });
       navigate('/analyze');
 
       e.target.value = '';

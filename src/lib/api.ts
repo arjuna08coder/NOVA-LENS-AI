@@ -10,6 +10,8 @@ export interface AnalysisResult {
   audioUrl?: string;
   shareSummary: string;
   uncertaintyNote: string;
+  /** True when the result came from the demo/mock path, not a live provider. */
+  isDemo?: boolean;
 }
 
 export interface AnalyzeOptions {
@@ -17,6 +19,45 @@ export interface AnalyzeOptions {
   lang: Lang;
   demoPreset?: Verdict;
   signal?: AbortSignal;
+  /** The uploaded media. When present the real backend runs; when absent,
+   *  the result is the simulated demo verdict. */
+  file?: File;
+}
+
+/** Fields the backend adds that the UI ignores. */
+interface BackendAnalyzeResponse {
+  verdict: Verdict;
+  clues: string[];
+  spokenText: string;
+  shareSummary: string;
+  uncertaintyNote: string;
+}
+
+async function callBackend(
+  file: File,
+  mediaType: 'photo' | 'video' | 'voice',
+  lang: Lang,
+  signal?: AbortSignal,
+): Promise<AnalysisResult> {
+  const { apiUrl } = await import('./apiBase');
+  const form = new FormData();
+  form.append('file', file);
+  form.append('media_type', mediaType);
+  form.append('lang', lang);
+
+  const res = await fetch(apiUrl('/analyze'), { method: 'POST', body: form, signal });
+  const data = (await res.json().catch(() => ({}))) as BackendAnalyzeResponse & { error?: string };
+  if (!res.ok) {
+    throw new Error(data.error || `Check failed (${res.status})`);
+  }
+  return {
+    verdict: data.verdict,
+    clues: [data.clues?.[0] ?? 'No clue available.', data.clues?.[1] ?? 'No clue available.'],
+    spokenText: data.spokenText,
+    shareSummary: data.shareSummary,
+    uncertaintyNote: data.uncertaintyNote,
+    isDemo: false,
+  };
 }
 
 function getDemoClues(verdict: Verdict, lang: Lang): [string, string] {
@@ -129,14 +170,29 @@ export function getDemoPreset(verdict: Verdict, lang: Lang): AnalysisResult {
 }
 
 export async function analyzeMedia(options: AnalyzeOptions): Promise<AnalysisResult> {
-  const { mediaType, lang, demoPreset, signal } = options;
+  const { mediaType, lang, demoPreset, signal, file } = options;
 
   if (demoPreset) {
     return new Promise((resolve) => {
       setTimeout(() => {
-        resolve(getDemoPreset(demoPreset, lang));
+        resolve({ ...getDemoPreset(demoPreset, lang), isDemo: true });
       }, 800);
     });
+  }
+
+  // A real file was picked: run it through the backend providers
+  // (NVIDIA / Gemini / Groq / SerpApi, whichever key is configured).
+  // If the backend is unreachable the app falls back to the demo verdict
+  // so the demo flow never dies.
+  if (file) {
+    try {
+      return await callBackend(file, mediaType, lang, signal);
+    } catch (err) {
+      if (signal?.aborted || (err as Error).message === 'Analysis cancelled') {
+        throw err;
+      }
+      // No backend / no providers: fall through to the simulated verdict.
+    }
   }
 
   // Simulate network analysis with realistic delay and abort support
@@ -167,6 +223,7 @@ export async function analyzeMedia(options: AnalyzeOptions): Promise<AnalysisRes
         return;
       }
       const result = getDemoPreset(verdict, lang);
+      result.isDemo = true;
       // Override with media-specific clues sometimes for variety
       if (mediaType === 'voice' && result.verdict === 'LIKELY_AI') {
         result.clues = [

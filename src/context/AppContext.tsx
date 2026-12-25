@@ -31,7 +31,7 @@ interface AppContextValue {
   currentMediaType: 'photo' | 'video' | 'voice' | null;
   currentResult: AnalysisResult | null;
   analysisError: string | null;
-  startAnalysis: (payload: { mediaType: 'photo' | 'video' | 'voice'; demoPreset?: Verdict }) => void;
+  startAnalysis: (payload: { mediaType: 'photo' | 'video' | 'voice'; demoPreset?: Verdict; file?: File }) => void;
   cancelAnalysis: () => void;
   clearResult: () => void;
 
@@ -109,7 +109,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const startAnalysis = useCallback(
-    ({ mediaType, demoPreset }: { mediaType: 'photo' | 'video' | 'voice'; demoPreset?: Verdict }) => {
+    ({ mediaType, demoPreset, file }: { mediaType: 'photo' | 'video' | 'voice'; demoPreset?: Verdict; file?: File }) => {
       setCurrentMediaType(mediaType);
       setIsAnalyzing(true);
       setCurrentResult(null);
@@ -128,7 +128,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         setStepIndex((i) => i + 1);
       }, 2500);
 
-      analyzeMedia({ mediaType, lang, demoPreset, signal: controller.signal })
+      analyzeMedia({ mediaType, lang, demoPreset, file, signal: controller.signal })
         .then((result) => {
           if (!controller.signal.aborted) {
             setCurrentResult(result);
