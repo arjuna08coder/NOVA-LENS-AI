@@ -149,7 +149,21 @@ def health():
         providers=providers,
         model_audit=model_audit,
     )
-    return jsonify(payload.model_dump())
+    # Diagnostics: booleans only, never the key values. When ready is false
+    # this is the first thing to check: every False means that key was not
+    # visible to the running process (missing, or set without a redeploy).
+    payload["key_status"] = {
+        "nvidia": bool(config.NVIDIA_API_KEY),
+        "gemini": bool(config.GEMINI_API_KEY),
+        "groq": bool(config.GROQ_API_KEY),
+        "serpapi": bool(config.SERPAPI_KEY),
+    }
+    payload["hint"] = (
+        "Set at least NVIDIA_API_KEY or GEMINI_API_KEY on the service, "
+        "then REDEPLOY — Render injects env vars at deploy time."
+        if not payload["ready"] else None
+    )
+    return jsonify(payload)
 
 
 @app.route("/lens", methods=["POST", "OPTIONS"])

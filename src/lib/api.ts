@@ -50,6 +50,10 @@ async function callBackend(
   if (!res.ok) {
     throw new Error(data.error || `Check failed (${res.status})`);
   }
+  // Never render a real-provider verdict that is not the known shape.
+  if (data.verdict !== 'REAL' && data.verdict !== 'CAUTION' && data.verdict !== 'LIKELY_AI') {
+    throw new Error('The check service answered with an unexpected result. Please try again.');
+  }
   return {
     verdict: data.verdict,
     clues: [data.clues?.[0] ?? 'No clue available.', data.clues?.[1] ?? 'No clue available.'],
