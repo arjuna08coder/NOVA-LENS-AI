@@ -12,7 +12,7 @@ export default function FamilyAlertPage() {
   const { lang, trustedContact, currentResult, clearResult } = useApp();
   const [copied, setCopied] = useState(false);
   const [showPreview, setShowPreview] = useState(true);
-  const shouldReduceMotion = useReducedMotion();
+  const shouldReduceMotion = useReducedMotion() ?? false;
 
   if (!currentResult || !trustedContact) {
     return (
@@ -92,7 +92,7 @@ export default function FamilyAlertPage() {
       {/* WhatsApp message preview */}
       {showPreview && (
         <motion.div
-          variants={createCardVariants(0)}
+          variants={createCardVariants(shouldReduceMotion, 0)}
           initial="initial"
           animate="animate"
           className="rounded-2xl border-2 border-border bg-white/90 p-4 shadow-sm"

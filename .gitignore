@@ -15,3 +15,10 @@ dist/
 
 # Logs
 *.log
+
+# Evaluation dataset (eval/manifest.csv + media). Test-only, licence-restricted
+# and possibly containing private inbox samples — never commit it.
+eval/
+
+# Optional local ONNX fallback models (large binaries, download separately).
+backend/models/

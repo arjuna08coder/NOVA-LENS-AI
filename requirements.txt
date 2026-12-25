@@ -4,10 +4,8 @@ numpy
 matplotlib
 seaborn
 scikit-learn
-scipy
 
 # Web & Previews
-streamlit
 flask
 python-dotenv
 
@@ -23,10 +21,10 @@ openpyxl
 PyMuPDF
 Pillow
 
-# External AI services: Resemble voice cloning/synthesis client used by the
-# "Listen" read-aloud and voice-check features. The key is NOT hardcoded here;
-# it is read from the RESEMBLE_API_KEY environment variable (see .env).
-resemble
+# External AI services: NVIDIA NIM client used by the detection features.
+# The key is NOT hardcoded here; it is read from the NVIDIA_API_KEY environment
+# variable (see .env).
+requests  # already listed above, kept for explicitness
 
 # Data-analysis file formats: lxml powers pd.read_xml, xlrd reads legacy .xls
 lxml

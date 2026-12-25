@@ -23,7 +23,7 @@ import { createCardVariants } from '../lib/animations';
 export default function VerdictPage() {
   const navigate = useNavigate();
   const { lang, currentResult, clearResult, trustedContact, setFamilyModalOpen } = useApp();
-  const shouldReduceMotion = useReducedMotion();
+  const shouldReduceMotion = useReducedMotion() ?? false;
 
   const [isPlaying, setIsPlaying] = useState(false);
   const [isLoadingAudio, setIsLoadingAudio] = useState(false);
@@ -231,7 +231,7 @@ export default function VerdictPage() {
             {currentResult.clues.map((clue, idx) => (
               <motion.div
                 key={idx}
-                variants={createCardVariants(idx)}
+                variants={createCardVariants(shouldReduceMotion, idx)}
                 initial="initial"
                 animate="animate"
                 className="rounded-2xl border-2 border-border bg-white/90 p-5 shadow-sm"

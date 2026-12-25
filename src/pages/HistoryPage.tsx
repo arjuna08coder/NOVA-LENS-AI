@@ -152,7 +152,7 @@ export default function HistoryPage() {
         {records.map((record) => (
           <motion.div
             key={record.id}
-            variants={createCardVariants(0)}
+            variants={createCardVariants(false, 0)}
             initial="initial"
             animate="animate"
             className="flex flex-col gap-3 rounded-2xl border-2 border-border bg-white/90 p-4 shadow-sm"

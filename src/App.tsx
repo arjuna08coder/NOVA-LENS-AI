@@ -7,6 +7,7 @@ import VerdictPage from './pages/VerdictPage'
 import FamilyAlertPage from './pages/FamilyAlertPage'
 import HistoryPage from './pages/HistoryPage'
 import LoginPage from './pages/LoginPage'
+import DatasetPage from './pages/DatasetPage'
 
 export default function App() {
   return (
@@ -19,6 +20,7 @@ export default function App() {
           <Route path="/family-alert" element={<FamilyAlertPage />} />
           <Route path="/history" element={<HistoryPage />} />
           <Route path="/login" element={<LoginPage />} />
+          <Route path="/dataset" element={<DatasetPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </Layout>

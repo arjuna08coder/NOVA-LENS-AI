@@ -1,5 +1,6 @@
 import type { Lang } from './i18n';
 import { t } from './i18n';
+import { API_BASE } from './apiBase';
 
 export type Verdict = 'REAL' | 'CAUTION' | 'LIKELY_AI';
 
@@ -15,8 +16,45 @@ export interface AnalysisResult {
 export interface AnalyzeOptions {
   mediaType: 'photo' | 'video' | 'voice';
   lang: Lang;
+  /** The picked photo, video or voice note. Sent to POST /analyze. */
+  file?: File;
+  /** Preview a verdict screen without calling the backend (demo presets). */
   demoPreset?: Verdict;
   signal?: AbortSignal;
+}
+
+/** A failed live check with a machine-readable code from the backend. */
+export class AnalyzeError extends Error {
+  code: string;
+  status: number;
+
+  constructor(message: string, code = 'ANALYZE_FAILED', status = 0) {
+    super(message);
+    this.name = 'AnalyzeError';
+    this.code = code;
+    this.status = status;
+  }
+}
+
+function isVerdict(value: unknown): value is Verdict {
+  return value === 'REAL' || value === 'CAUTION' || value === 'LIKELY_AI';
+}
+
+/** Keep only the contract fields the UI reads, whatever extra keys arrive. */
+function normalizeResult(raw: unknown): AnalysisResult {
+  const body = (raw ?? {}) as Record<string, unknown>;
+  const clues = Array.isArray(body.clues) ? body.clues.map((c) => String(c ?? '')) : [];
+  if (!isVerdict(body.verdict) || clues.length === 0) {
+    throw new AnalyzeError('The checking service returned an unexpected result.', 'ANALYZE_BAD_RESPONSE', 502);
+  }
+  return {
+    verdict: body.verdict,
+    clues: [clues[0] ?? '', clues[1] ?? clues[0] ?? ''],
+    spokenText: String(body.spokenText ?? ''),
+    audioUrl: typeof body.audioUrl === 'string' && body.audioUrl ? body.audioUrl : undefined,
+    shareSummary: String(body.shareSummary ?? ''),
+    uncertaintyNote: String(body.uncertaintyNote ?? ''),
+  };
 }
 
 function getDemoClues(verdict: Verdict, lang: Lang): [string, string] {
@@ -129,68 +167,71 @@ export function getDemoPreset(verdict: Verdict, lang: Lang): AnalysisResult {
 }
 
 export async function analyzeMedia(options: AnalyzeOptions): Promise<AnalysisResult> {
-  const { mediaType, lang, demoPreset, signal } = options;
+  const { mediaType, lang, file, demoPreset, signal } = options;
 
+  // Demo presets are an explicit UI preview (menu → Demo presets), never a
+  // stand-in for a live check.
   if (demoPreset) {
-    return new Promise((resolve) => {
-      setTimeout(() => {
-        resolve(getDemoPreset(demoPreset, lang));
-      }, 800);
-    });
-  }
-
-  // Simulate network analysis with realistic delay and abort support
-  return new Promise((resolve, reject) => {
-    const stepLabels = [
-      t('analyzingStep1', lang),
-      t('analyzingStep2', lang),
-      t('analyzingStep3', lang),
-      t('analyzingStep4', lang),
-    ];
-
-    // Weighted random verdict for demo when no preset is forced
-    const rand = Math.random();
-    let verdict: Verdict;
-    if (rand < 0.4) {
-      verdict = 'REAL';
-    } else if (rand < 0.7) {
-      verdict = 'CAUTION';
-    } else {
-      verdict = 'LIKELY_AI';
-    }
-
-    const totalDelay = 2500 + Math.random() * 2000;
-
-    const timeoutId = setTimeout(() => {
-      if (signal?.aborted) {
-        reject(new Error('Analysis cancelled'));
-        return;
-      }
-      const result = getDemoPreset(verdict, lang);
-      // Override with media-specific clues sometimes for variety
-      if (mediaType === 'voice' && result.verdict === 'LIKELY_AI') {
-        result.clues = [
-          lang === 'ta'
-            ? 'குரல் ஒலி இயந்திரம் போல் ஒலிக்கிறது மற்றும் சுவாச இடைவெளிகள் இல்லை.'
-            : lang === 'hi'
-              ? 'आवाज़ यंत्रवत लग रही है और साँस लेने के बीच ठीक से ठहराव नहीं है।'
-              : 'Voice sounds robotic with no natural pauses for breathing.',
-          result.clues[1],
-        ];
-      }
-      resolve(result);
-    }, totalDelay);
-
-    if (signal) {
-      signal.addEventListener('abort', () => {
+    return new Promise((resolve, reject) => {
+      const timeoutId = setTimeout(() => resolve(getDemoPreset(demoPreset, lang)), 800);
+      signal?.addEventListener('abort', () => {
         clearTimeout(timeoutId);
         reject(new Error('Analysis cancelled'));
       });
-    }
+    });
+  }
 
-    // Provide step labels via a side channel if needed later; for now they are consumed by the UI polling its own timer
-    void stepLabels;
-  });
+  if (!file) {
+    throw new AnalyzeError('Choose a photo, video or voice note to check.', 'NO_FILE', 0);
+  }
+
+  // Real check: upload to the Flask backend, which holds the NVIDIA NIM key and
+  // answers with the verdict contract.
+  const form = new FormData();
+  const fallbackName = mediaType === 'voice' ? 'voice-note' : mediaType === 'video' ? 'video' : 'photo';
+  form.append('file', file, file.name || fallbackName);
+  form.append('media_type', mediaType);
+  form.append('lang', lang);
+
+  let res: Response;
+  try {
+    res = await fetch(`${API_BASE}/analyze`, {
+      method: 'POST',
+      body: form,
+      signal,
+      headers: { Accept: 'application/json' },
+    });
+  } catch (err) {
+    if ((err as Error)?.name === 'AbortError' || signal?.aborted) {
+      throw new Error('Analysis cancelled');
+    }
+    throw new AnalyzeError(
+      'The checking service is not reachable. Start the backend with "python backend/app.py" and try again.',
+      'ANALYZE_UNREACHABLE',
+      0
+    );
+  }
+
+  let body: unknown = null;
+  try {
+    body = await res.json();
+  } catch {
+    // Non-JSON body: handled below with the generic HTTP message.
+  }
+
+  if (!res.ok) {
+    const errBody = (body ?? {}) as Record<string, unknown>;
+    const message =
+      typeof errBody.error === 'string' && errBody.error
+        ? errBody.error
+        : typeof errBody.message === 'string' && errBody.message
+          ? errBody.message
+          : `The check could not be completed (HTTP ${res.status}).`;
+    const code = typeof errBody.code === 'string' && errBody.code ? errBody.code : 'ANALYZE_FAILED';
+    throw new AnalyzeError(message, code, res.status);
+  }
+
+  return normalizeResult(body);
 }
 
 export function getAnalysingStepLabel(index: number, lang: Lang): string {

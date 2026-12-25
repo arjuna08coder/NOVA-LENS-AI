@@ -1,6 +1,6 @@
 import type { ImgHTMLAttributes } from 'react'
 
-type Props = ImgHTMLAttributes<HTMLImageElement> & {
+type Props = Omit<ImgHTMLAttributes<HTMLImageElement>, 'src'> & {
   fill?: boolean; priority?: boolean; quality?: number; placeholder?: string
   blurDataURL?: string; unoptimized?: boolean; src: string | { src: string }
 }

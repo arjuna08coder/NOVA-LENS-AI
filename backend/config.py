@@ -1,19 +1,15 @@
 """Central configuration for the Nova AI Lens backend.
 
-The Resemble API key is read from the environment (or a `.env` file) and is
+The NVIDIA API key is read from the environment (or a `.env` file) and is
 never hardcoded. The frontend must NEVER see the key — the browser only ever
-talks to this backend, and this backend talks to Resemble.
+talks to this backend, and this backend talks to NVIDIA NIM.
 """
 
 import os
 from pathlib import Path
 
-# Load .env if python-dotenv is available and a file exists. This is optional
-# sugar: a real deployment can provide RESEMBLE_API_KEY through the process
-# environment instead.
 try:
     from dotenv import load_dotenv
-
     load_dotenv(Path(__file__).resolve().parent.parent / ".env")
     load_dotenv(Path(__file__).resolve().parent / ".env")
 except ModuleNotFoundError:
@@ -27,28 +23,21 @@ def _env_bool(name: str, default: bool) -> bool:
     return raw.strip().lower() in {"1", "true", "yes", "on"}
 
 
-# ── Resemble ─────────────────────────────────────────────────────────────────
-RESEMBLE_API_KEY = os.getenv("RESEMBLE_API_KEY", "").strip()
-# Default mirrors the client's own base URL; override only for self-hosted.
-RESEMBLE_BASE_URL = os.getenv("RESEMBLE_BASE_URL", "https://app.resemble.ai/api/").strip()
+# ── NVIDIA NIM ─────────────────────────────────────────────────────────────────
+NVIDIA_API_KEY = os.getenv("NVIDIA_API_KEY", "").strip()
+NIM_BASE_URL = os.getenv("NIM_BASE_URL", "https://integrate.api.nvidia.com/v1").strip()
+NIM_AUDIO_MODEL = os.getenv("NIM_AUDIO_MODEL", "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning").strip()
+NIM_IMAGE_MODEL = os.getenv("NIM_IMAGE_MODEL", "nvidia/nemotron-3.5-super-vl-120b-a12b").strip()
+NIM_TEXT_MODEL = os.getenv("NIM_TEXT_MODEL", "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning").strip()
+NIM_MAX_TOKENS = int(os.getenv("NIM_MAX_TOKENS", "512"))
+NIM_TEMPERATURE = float(os.getenv("NIM_TEMPERATURE", "0.2"))
+NIM_CHAT_KWARGS = os.getenv("NIM_CHAT_KWARGS", '{"enable_thinking": False}')
 
-# Which detection pipeline to send to Resemble for each media type. The API
-# accepts e.g. "general", "facial", "object" or combinations with "->".
-PIPELINE_BY_TYPE = {
-    "photo": "general",
-    "video": "general",
-    "voice": "general",
-}
-DEFAULT_PIPELINE = os.getenv("RESEMBLE_PIPELINE", "general").strip()
+# Score thresholds mapping model output onto the app's three-way verdict.
+# These are applied to the model's internal probability / score mapping.
+THRESHOLD_CAUTION = float(os.getenv("NIM_THRESHOLD_CAUTION", "0.4"))
+THRESHOLD_LIKELY_AI = float(os.getenv("NIM_THRESHOLD_LIKELY_AI", "0.7"))
 
-# Polling budget when using the async detect->get flow.
-DETECT_MAX_WAIT_SECONDS = int(os.getenv("RESEMBLE_DETECT_MAX_WAIT", "120"))
-DETECT_POLL_INTERVAL = int(os.getenv("RESEMBLE_DETECT_POLL_INTERVAL", "3"))
-
-# Score thresholds mapping Resemble's deepfake score (0.0 real .. 1.0 fake)
-# onto the app's three-way verdict. Tune if you want to be stricter.
-THRESHOLD_CAUTION = float(os.getenv("RESEMBLE_THRESHOLD_CAUTION", "0.4"))
-THRESHOLD_LIKELY_AI = float(os.getenv("RESEMBLE_THRESHOLD_LIKELY_AI", "0.7"))
 
 # ── HTTP server ───────────────────────────────────────────────────────────────
 HOST = os.getenv("FLASK_HOST", "0.0.0.0")
@@ -62,4 +51,28 @@ CORS_ORIGINS = [
 ]
 
 # Require the key to be present before booting the analysis route.
-RESEMBLE_KEY_REQUIRED = _env_bool("RESEMBLE_KEY_REQUIRED", True)
+NIM_KEY_REQUIRED = _env_bool("NIM_KEY_REQUIRED", True)
+
+
+# ── Evaluation dataset (read-only /eval/* API) ────────────────────────────────
+# Folder holding manifest.csv and the real/, fake/, scam/ media folders.
+# Relative EVAL_DIR values resolve from the repo root; absolute paths are used
+# as-is. Default: <repo>/eval
+_REPO_ROOT = Path(__file__).resolve().parent.parent
+_eval_dir_raw = os.getenv("EVAL_DIR", "eval").strip() or "eval"
+EVAL_DIR = str(
+    Path(_eval_dir_raw) if Path(_eval_dir_raw).is_absolute() else (_REPO_ROOT / _eval_dir_raw).resolve()
+)
+# Rows sourced from the private inbox stay hidden unless this is explicitly on.
+EVAL_INCLUDE_PRIVATE = _env_bool("EVAL_INCLUDE_PRIVATE", False)
+
+
+# ── Local ONNX fallback models ────────────────────────────────────────────────
+# Paths to ONNX models used when NIM image calls fail or are unavailable.
+# These are bundled with the repo (git-ignored) and can be downloaded from
+# Hugging Face using the scripts in scripts/ or provided by the operator.
+AUDIO_ONNX_MODEL = os.getenv("AUDIO_ONNX_MODEL", str(_REPO_ROOT / "backend" / "models" / "audio_deepfake_w2v.onnx")).strip()
+IMAGE_ONNX_MODEL = os.getenv("IMAGE_ONNX_MODEL", str(_REPO_ROOT / "backend" / "models" / "sdxl_detector.onnx")).strip()
+
+# ONNX provider(s). Set ONNX_PROVIDERS env var e.g. "CPUExecutionProvider,CUDAExecutionProvider"
+ONNX_PROVIDERS = os.getenv("ONNX_PROVIDERS", "CPUExecutionProvider").strip().split(",")
