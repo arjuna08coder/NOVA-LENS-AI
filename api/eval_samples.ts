@@ -46,7 +46,7 @@ export default function handler(req: any, res: any) {
   ];
 
   // Apply simple query filters if provided (query string parsed manually)
-  const url = new URL(_req.url, 'http://localhost' );
+  const url = new URL(req.url, 'http://localhost');
   const langFilter = url.searchParams.get('lang') || undefined;
   const mediaFilter = url.searchParams.get('media_type') || undefined;
   const labelFilter = url.searchParams.get('label') || undefined;

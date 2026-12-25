@@ -1,3 +1,21 @@
 {
-  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
+  "framework": "vite",
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "functions": {
+    "api/analyze.js": {
+      "maxDuration": 25
+    },
+    "api/lens.js": {
+      "maxDuration": 15
+    }
+  },
+  "rewrites": [
+    { "source": "/analyze", "destination": "/api/analyze" },
+    { "source": "/health", "destination": "/api/health" },
+    { "source": "/lens", "destination": "/api/lens" },
+    { "source": "/eval/samples", "destination": "/api/eval_samples" },
+    { "source": "/eval/summary", "destination": "/api/eval_summary" },
+    { "source": "/((?!api/).*)", "destination": "/index.html" }
+  ]
 }

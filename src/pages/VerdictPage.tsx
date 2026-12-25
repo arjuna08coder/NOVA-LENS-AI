@@ -204,6 +204,36 @@ export default function VerdictPage() {
   };
 
   const config = verdictConfig[currentResult.verdict];
+  const hasProb = typeof currentResult.aiProbability === 'number';
+  const aiPercent = hasProb
+    ? Math.max(0, Math.min(100, Math.round((currentResult.aiProbability ?? 0) * 100)))
+    : null;
+  const authPercent = aiPercent !== null ? 100 - aiPercent : null;
+  const accentHex =
+    currentResult.verdict === 'LIKELY_AI'
+      ? '#dc2626'
+      : currentResult.verdict === 'CAUTION'
+        ? '#d97706'
+        : '#16a34a';
+  const barColor =
+    currentResult.verdict === 'LIKELY_AI'
+      ? 'bg-gradient-to-r from-red-500 to-rose-600'
+      : currentResult.verdict === 'CAUTION'
+        ? 'bg-gradient-to-r from-amber-400 to-orange-500'
+        : 'bg-gradient-to-r from-emerald-500 to-green-600';
+  const authBarColor =
+    currentResult.verdict === 'REAL'
+      ? 'bg-gradient-to-r from-emerald-500 to-teal-500'
+      : 'bg-slate-400';
+  const riskBadgeClass =
+    currentResult.scamRisk === 'high'
+      ? 'bg-red-100 text-red-800 border-red-300'
+      : currentResult.scamRisk === 'medium'
+        ? 'bg-amber-100 text-amber-800 border-amber-300'
+        : 'bg-emerald-100 text-emerald-800 border-emerald-300';
+  const ringRadius = 38;
+  const ringCirc = 2 * Math.PI * ringRadius;
+  const ringOffset = aiPercent !== null ? ringCirc - (aiPercent / 100) * ringCirc : ringCirc;
 
   return (
     <motion.section
@@ -216,14 +246,95 @@ export default function VerdictPage() {
         <div className="flex flex-col gap-6 p-1">
           {/* Traffic-light verdict banner */}
           <div
-            className={`flex flex-col items-center gap-3 rounded-2xl border-2 p-6 text-center ${config.bannerClass}`}
+            className={`flex flex-col items-center gap-4 rounded-2xl border-2 p-6 text-center ${config.bannerClass}`}
             role="status"
             aria-label={t('accessibilityVerdictBanner', lang)}
           >
             <div className={config.iconColor}>{config.icon}</div>
-            <h2 className="text-3xl font-bold">
+            <h2 className="text-3xl font-bold tracking-tight">
               {getVerdictLabel(currentResult.verdict, lang)}
             </h2>
+
+            {/* Radial probability gauge + dual breakdown bars */}
+            {aiPercent !== null && authPercent !== null && (
+              <div className="mt-1 flex w-full max-w-md flex-col items-center gap-4 rounded-2xl border border-black/5 bg-white/90 p-5 shadow-md sm:flex-row sm:items-center sm:gap-5">
+                <div className="relative h-24 w-24 shrink-0">
+                  <svg viewBox="0 0 96 96" className="h-24 w-24 -rotate-90">
+                    <circle
+                      cx="48"
+                      cy="48"
+                      r={ringRadius}
+                      fill="none"
+                      stroke="rgba(15,23,42,0.09)"
+                      strokeWidth="9"
+                    />
+                    <circle
+                      cx="48"
+                      cy="48"
+                      r={ringRadius}
+                      fill="none"
+                      stroke={accentHex}
+                      strokeWidth="9"
+                      strokeLinecap="round"
+                      strokeDasharray={ringCirc}
+                      strokeDashoffset={ringOffset}
+                      style={{ transition: 'stroke-dashoffset 700ms cubic-bezier(0.22, 1, 0.36, 1)' }}
+                    />
+                  </svg>
+                  <div className="absolute inset-0 flex flex-col items-center justify-center">
+                    <span className="font-mono text-2xl font-extrabold leading-none text-foreground">
+                      {aiPercent}%
+                    </span>
+                    <span className="mt-0.5 text-[10px] font-semibold uppercase tracking-wide text-foreground/60">
+                      AI Risk
+                    </span>
+                  </div>
+                </div>
+
+                <div className="flex w-full flex-1 flex-col gap-3 text-left">
+                  <div>
+                    <div className="mb-1 flex items-baseline justify-between text-xs font-semibold text-foreground/75">
+                      <span>AI Likelihood</span>
+                      <span className="font-mono text-sm font-bold text-foreground">{aiPercent}%</span>
+                    </div>
+                    <div
+                      className="h-2.5 w-full overflow-hidden rounded-full bg-black/10"
+                      role="progressbar"
+                      aria-valuenow={aiPercent}
+                      aria-valuemin={0}
+                      aria-valuemax={100}
+                      aria-label={`AI likelihood ${aiPercent} percent`}
+                    >
+                      <div
+                        className={`h-full rounded-full transition-all duration-700 ${barColor}`}
+                        style={{ width: `${Math.max(aiPercent, 4)}%` }}
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <div className="mb-1 flex items-baseline justify-between text-xs font-semibold text-foreground/75">
+                      <span>Authenticity Score</span>
+                      <span className="font-mono text-sm font-bold text-foreground">{authPercent}%</span>
+                    </div>
+                    <div className="h-2.5 w-full overflow-hidden rounded-full bg-black/10">
+                      <div
+                        className={`h-full rounded-full transition-all duration-700 ${authBarColor}`}
+                        style={{ width: `${Math.max(authPercent, 4)}%` }}
+                      />
+                    </div>
+                  </div>
+
+                  {currentResult.scamRisk && (
+                    <div className="flex items-center pt-0.5">
+                      <span className={`inline-flex items-center rounded-full border px-3 py-0.5 text-xs font-semibold capitalize ${riskBadgeClass}`}>
+                        Scam Risk: {currentResult.scamRisk}
+                      </span>
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Two plain-language clue cards */}
@@ -243,6 +354,37 @@ export default function VerdictPage() {
               </motion.div>
             ))}
           </div>
+
+          {/* Recommended next step */}
+          {currentResult.nextStep && (
+            <div className="rounded-2xl border-2 border-border bg-muted/40 px-5 py-4 text-base font-medium text-foreground">
+              {currentResult.nextStep}
+            </div>
+          )}
+
+          {/* Google Lens matches (when public URL lookup ran) */}
+          {currentResult.lensMatches && currentResult.lensMatches.length > 0 && (
+            <div className="flex flex-col gap-2 rounded-2xl border-2 border-border bg-white/90 p-4">
+              <p className="text-sm font-semibold text-foreground/80">
+                Google Lens web matches
+              </p>
+              <ul className="flex flex-col gap-2">
+                {currentResult.lensMatches.map((m, i) => (
+                  <li key={i} className="text-sm">
+                    <a
+                      href={m.link}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-medium text-primary underline underline-offset-2"
+                    >
+                      {m.title || m.source || m.link}
+                    </a>
+                    {m.source ? <span className="text-foreground/60"> — {m.source}</span> : null}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
 
           {/* Uncertainty disclaimer */}
           <p className="text-center text-base text-foreground/70 leading-relaxed px-2">

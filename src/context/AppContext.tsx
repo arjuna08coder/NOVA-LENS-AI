@@ -37,6 +37,7 @@ interface AppContextValue {
   elapsedTime: number;
   stepLabel: string;
   currentMediaType: 'photo' | 'video' | 'voice' | null;
+  currentFile: File | null;
   currentResult: AnalysisResult | null;
   analysisError: string | null;
   /** Machine-readable code from the backend (for example NIM_CONTENT_SAFETY). */
@@ -76,6 +77,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [elapsedTime, setElapsedTime] = useState(0);
   const [stepIndex, setStepIndex] = useState(0);
   const [currentMediaType, setCurrentMediaType] = useState<'photo' | 'video' | 'voice' | null>(null);
+  const [currentFile, setCurrentFile] = useState<File | null>(null);
   const [currentResult, setCurrentResult] = useState<AnalysisResult | null>(null);
   const [analysisError, setAnalysisError] = useState<string | null>(null);
   const [analysisErrorCode, setAnalysisErrorCode] = useState<string | null>(null);
@@ -131,6 +133,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       cleanup();
 
       setCurrentMediaType(mediaType);
+      setCurrentFile(file ?? null);
       setIsAnalyzing(true);
       setCurrentResult(null);
       setAnalysisError(null);
@@ -204,6 +207,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setAnalysisError(null);
     setAnalysisErrorCode(null);
     setCurrentMediaType(null);
+    setCurrentFile(null);
     setElapsedTime(0);
     setStepIndex(0);
     if (abortRef.current) {
@@ -227,6 +231,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     elapsedTime,
     stepLabel,
     currentMediaType,
+    currentFile,
     currentResult,
     analysisError,
     analysisErrorCode,
