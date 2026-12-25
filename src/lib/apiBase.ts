@@ -3,6 +3,8 @@ export function apiBase(): string {
   return configured
 }
 
+export const API_BASE = apiBase()
+
 export function apiUrl(path: string): string {
   const base = apiBase()
   const p = path.startsWith('/') ? path : `/${path}`

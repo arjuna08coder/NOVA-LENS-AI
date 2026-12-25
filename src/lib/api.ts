@@ -11,8 +11,6 @@ export interface AnalysisResult {
   audioUrl?: string;
   shareSummary: string;
   uncertaintyNote: string;
-  /** True when the result came from the demo/mock path, not a live provider. */
-  isDemo?: boolean;
 }
 
 export interface AnalyzeOptions {
@@ -23,49 +21,6 @@ export interface AnalyzeOptions {
   /** Preview a verdict screen without calling the backend (demo presets). */
   demoPreset?: Verdict;
   signal?: AbortSignal;
-  /** The uploaded media. When present the real backend runs; when absent,
-   *  the result is the simulated demo verdict. */
-  file?: File;
-}
-
-/** Fields the backend adds that the UI ignores. */
-interface BackendAnalyzeResponse {
-  verdict: Verdict;
-  clues: string[];
-  spokenText: string;
-  shareSummary: string;
-  uncertaintyNote: string;
-}
-
-async function callBackend(
-  file: File,
-  mediaType: 'photo' | 'video' | 'voice',
-  lang: Lang,
-  signal?: AbortSignal,
-): Promise<AnalysisResult> {
-  const { apiUrl } = await import('./apiBase');
-  const form = new FormData();
-  form.append('file', file);
-  form.append('media_type', mediaType);
-  form.append('lang', lang);
-
-  const res = await fetch(apiUrl('/analyze'), { method: 'POST', body: form, signal });
-  const data = (await res.json().catch(() => ({}))) as BackendAnalyzeResponse & { error?: string };
-  if (!res.ok) {
-    throw new Error(data.error || `Check failed (${res.status})`);
-  }
-  // Never render a real-provider verdict that is not the known shape.
-  if (data.verdict !== 'REAL' && data.verdict !== 'CAUTION' && data.verdict !== 'LIKELY_AI') {
-    throw new Error('The check service answered with an unexpected result. Please try again.');
-  }
-  return {
-    verdict: data.verdict,
-    clues: [data.clues?.[0] ?? 'No clue available.', data.clues?.[1] ?? 'No clue available.'],
-    spokenText: data.spokenText,
-    shareSummary: data.shareSummary,
-    uncertaintyNote: data.uncertaintyNote,
-    isDemo: false,
-  };
 }
 
 /** A failed live check with a machine-readable code from the backend. */
@@ -212,52 +167,23 @@ export function getDemoPreset(verdict: Verdict, lang: Lang): AnalysisResult {
 }
 
 export async function analyzeMedia(options: AnalyzeOptions): Promise<AnalysisResult> {
-  const { mediaType, lang, demoPreset, signal, file } = options;
+  const { mediaType, lang, file, demoPreset, signal } = options;
 
   // Demo presets are an explicit UI preview (menu → Demo presets), never a
   // stand-in for a live check.
   if (demoPreset) {
-    return new Promise((resolve) => {
-      setTimeout(() => {
-        resolve({ ...getDemoPreset(demoPreset, lang), isDemo: true });
-      }, 800);
+    return new Promise((resolve, reject) => {
+      const timeoutId = setTimeout(() => resolve(getDemoPreset(demoPreset, lang)), 800);
+      signal?.addEventListener('abort', () => {
+        clearTimeout(timeoutId);
+        reject(new Error('Analysis cancelled'));
+      });
     });
   }
 
-  // A real file was picked: run it through the backend providers
-  // (NVIDIA / Gemini / Groq / SerpApi, whichever key is configured).
-  // If the backend is unreachable the app falls back to the demo verdict
-  // so the demo flow never dies.
-  if (file) {
-    try {
-      return await callBackend(file, mediaType, lang, signal);
-    } catch (err) {
-      if (signal?.aborted || (err as Error).message === 'Analysis cancelled') {
-        throw err;
-      }
-      // No backend / no providers: fall through to the simulated verdict.
-    }
+  if (!file) {
+    throw new AnalyzeError('Choose a photo, video or voice note to check.', 'NO_FILE', 0);
   }
-
-  // Simulate network analysis with realistic delay and abort support
-  return new Promise((resolve, reject) => {
-    const stepLabels = [
-      t('analyzingStep1', lang),
-      t('analyzingStep2', lang),
-      t('analyzingStep3', lang),
-      t('analyzingStep4', lang),
-    ];
-
-    // Weighted random verdict for demo when no preset is forced
-    const rand = Math.random();
-    let verdict: Verdict;
-    if (rand < 0.4) {
-      verdict = 'REAL';
-    } else if (rand < 0.7) {
-      verdict = 'CAUTION';
-    } else {
-      verdict = 'LIKELY_AI';
-    }
 
   // Real check: upload to the Flask backend, which holds the NVIDIA NIM key and
   // answers with the verdict contract.
@@ -286,26 +212,12 @@ export async function analyzeMedia(options: AnalyzeOptions): Promise<AnalysisRes
     );
   }
 
-    const timeoutId = setTimeout(() => {
-      if (signal?.aborted) {
-        reject(new Error('Analysis cancelled'));
-        return;
-      }
-      const result = getDemoPreset(verdict, lang);
-      result.isDemo = true;
-      // Override with media-specific clues sometimes for variety
-      if (mediaType === 'voice' && result.verdict === 'LIKELY_AI') {
-        result.clues = [
-          lang === 'ta'
-            ? 'குரல் ஒலி இயந்திரம் போல் ஒலிக்கிறது மற்றும் சுவாச இடைவெளிகள் இல்லை.'
-            : lang === 'hi'
-              ? 'आवाज़ यंत्रवत लग रही है और साँस लेने के बीच ठीक से ठहराव नहीं है।'
-              : 'Voice sounds robotic with no natural pauses for breathing.',
-          result.clues[1],
-        ];
-      }
-      resolve(result);
-    }, totalDelay);
+  let body: unknown = null;
+  try {
+    body = await res.json();
+  } catch {
+    // Non-JSON body: handled below with the generic HTTP message.
+  }
 
   if (!res.ok) {
     const errBody = (body ?? {}) as Record<string, unknown>;

@@ -39,7 +39,11 @@ interface AppContextValue {
   currentMediaType: 'photo' | 'video' | 'voice' | null;
   currentResult: AnalysisResult | null;
   analysisError: string | null;
-  startAnalysis: (payload: { mediaType: 'photo' | 'video' | 'voice'; demoPreset?: Verdict; file?: File }) => void;
+  /** Machine-readable code from the backend (for example NIM_CONTENT_SAFETY). */
+  analysisErrorCode: string | null;
+  startAnalysis: (payload: StartAnalysisPayload) => void;
+  /** Run the last check again (same file, current language). */
+  retryAnalysis: () => void;
   cancelAnalysis: () => void;
   clearResult: () => void;
 
@@ -117,8 +121,15 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setTrustedContactState(null);
   }, []);
 
-  const startAnalysis = useCallback(
-    ({ mediaType, demoPreset, file }: { mediaType: 'photo' | 'video' | 'voice'; demoPreset?: Verdict; file?: File }) => {
+  const runAnalysis = useCallback(
+    (payload: StartAnalysisPayload, remember: boolean) => {
+      const { mediaType, file, demoPreset } = payload;
+      if (remember) lastRequestRef.current = payload;
+
+      // A new run replaces any check still in flight.
+      if (abortRef.current) abortRef.current.abort();
+      cleanup();
+
       setCurrentMediaType(mediaType);
       setIsAnalyzing(true);
       setCurrentResult(null);
@@ -138,7 +149,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
         setStepIndex((i) => i + 1);
       }, 2500);
 
-      analyzeMedia({ mediaType, lang, demoPreset, file, signal: controller.signal })
+      const settle = () => {
+        if (abortRef.current === controller) {
+          abortRef.current = null;
+          cleanup();
+        }
+      };
+
+      analyzeMedia({ mediaType, lang, file, demoPreset, signal: controller.signal })
         .then((result) => {
           // Ignore a run that was cancelled or replaced by a newer one.
           if (controller.signal.aborted || abortRef.current !== controller) return;
