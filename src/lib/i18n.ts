@@ -11,6 +11,7 @@ export const LANG_NAMES: Record<Lang, string> = {
 export interface StringSet {
   appName: string;
   heroSubline: string;
+  home: string;
   checkPhotoVideo: string;
   checkVoiceNote: string;
   analyzingStep1: string;
@@ -136,6 +137,7 @@ const EN: StringSet = {
   back: 'Back',
   next: 'Next',
   confirm: 'Confirm',
+  home: 'Home',
   loadingHistory: 'Loading your checks...',
   historyError: 'Could not load your history. Please refresh and try again.',
   refresh: 'Refresh',
@@ -205,7 +207,8 @@ const TA: StringSet = {
   back: 'பின் செல்',
   next: 'அடுத்தது',
   confirm: 'உறுதி செய்',
-  loadingHistory: 'உங்கள் சோதனைகளை ஏற்றுகிறது...',
+  home: 'Home',
+  loadingHistory: 'உங்கள் சோதனைகளை ஏற்று...',
   historyError: 'வரலாற்றை ஏற்ற முடியவில்லை. புதுப்பித்து மீண்டும் முயற்சிக்கவும்.',
   refresh: 'புதுப்பிக்கவும்',
   accessibilityAnalyzeBtn: 'தேர்ந்தெடுக்கப்பட்ட ஊடகத்தை பகுப்பாய்வு செய்யத் தொடங்கு',
@@ -274,6 +277,7 @@ const HI: StringSet = {
   back: 'वापस',
   next: 'अगला',
   confirm: 'पुष्टि करें',
+  home: 'Home',
   loadingHistory: 'आपकी जाँचें लोड हो रही हैं...',
   historyError: 'इतिहास लोड नहीं हो सका। कृपया रिफ्रेश करें और पुनः प्रयास करें।',
   refresh: 'रिफ्रेश करें',

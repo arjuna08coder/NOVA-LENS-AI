@@ -87,8 +87,8 @@ export default function Layout({ children }: { children: ReactNode }) {
         <Header onMenuClick={() => setDrawerOpen(true)} />
       </div>
 
-      {/* Layer 4: Scrollable foreground dock — full-bleed, content centered on a readable width */}
-      <div className="relative z-10 w-full min-h-screen flex flex-col pt-20 pb-safe">
+      {/* Layer 4: Scrollable foreground dock — full-bleed, content centered on a readable width with drawer offset */}
+      <div className="relative z-10 w-full min-h-screen flex flex-col pt-20 pb-64 sm:px-8 py-6">
         <main className="flex-1 mx-auto w-full max-w-3xl flex flex-col gap-6 px-6 sm:px-8 py-6">
           {children}
         </main>

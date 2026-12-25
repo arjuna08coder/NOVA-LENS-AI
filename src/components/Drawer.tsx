@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
-import { Users, History, LogIn, Settings, Database } from 'lucide-react';
+import { Users, History, LogIn, Settings, Database, Home } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { LANG_NAMES, t } from '../lib/i18n';
 import type { Lang } from '../lib/i18n';
@@ -44,6 +44,14 @@ export default function Drawer({ onClose }: DrawerProps) {
   };
 
   const menuItems = [
+    {
+      id: 'home',
+      title: t('home', lang),
+      subtitle: 'Return to home',
+      icon: Home,
+      action: () => navigate('/'),
+      color: 'from-emerald-500 to-lime-600',
+    },
     {
       id: 'contact',
       title: trustedContact?.name ? `${trustedContact.name} (Family)` : t('trustedFamily', lang),
