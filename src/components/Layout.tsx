@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { useState, useEffect, useRef } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { createScrimVariants, createDrawerVariants } from '../lib/animations';
 import Header from './Header';
 import FamilyContactModal from './FamilyContactModal';
@@ -70,46 +70,54 @@ export default function Layout({ children }: { children: ReactNode }) {
           <div className="absolute inset-0 bg-gradient-to-b from-background/15 via-transparent to-background/45" />
         </div>
 
-      {/* Layer 2: Directional scrims - bottom-up on narrow, left-to-right on wide */}
-      <motion.div
-        className="fixed inset-0 bg-black/50 z-40 pointer-events-none"
-        variants={scrimVariants}
-        initial="initial"
-        animate="animate"
-        exit="exit"
-        style={{ opacity: drawerOpen ? 0.32 : 0 }}
-        onClick={closeDrawer}
-        aria-hidden="true"
-      />
+      {/* Layer 2: Scrim — only interactive while drawer is open */}
+      <AnimatePresence>
+        {drawerOpen && (
+          <motion.div
+            key="drawer-scrim"
+            className="fixed inset-0 bg-black/50 z-40"
+            variants={scrimVariants}
+            initial="initial"
+            animate="animate"
+            exit="exit"
+            onClick={closeDrawer}
+            aria-hidden="true"
+          />
+        )}
+      </AnimatePresence>
 
       {/* Layer 3: Single slim top bar with drawer toggle */}
-      <div className="fixed top-0 left-0 right-0 z-50">
+      <div className="fixed top-0 left-0 right-0 z-40">
         <Header onMenuClick={() => setDrawerOpen(true)} />
       </div>
 
       {/* Layer 4: Scrollable foreground dock — full-bleed, content centered on a readable width with drawer offset */}
-      <div className="relative z-10 w-full min-h-screen flex flex-col pt-20 pb-64 sm:px-8 py-6">
+      <div className="relative z-10 w-full min-h-screen flex flex-col pt-20 pb-24 sm:px-8 py-6">
         <main className="flex-1 mx-auto w-full max-w-3xl flex flex-col gap-6 px-6 sm:px-8 py-6">
           {children}
         </main>
       </div>
 
-      {/* Collapsible Drawer - bottom sheet slides up, centered, on all sizes */}
-      <motion.aside
-        className={cn(
-          'fixed z-50 left-0 right-0 bottom-0 mx-auto w-full max-w-md rounded-t-3xl border-2 border-border bg-card shadow-[0_-18px_50px_-20px_rgba(14,116,196,0.45)]',
-          isWide ? 'top-auto h-auto max-h-[85vh]' : 'h-auto max-h-[85vh]'
+      {/* Collapsible Drawer — only mounted while open so it can NEVER intercept page clicks */}
+      <AnimatePresence>
+        {drawerOpen && (
+          <motion.aside
+            key="nav-drawer"
+            className={cn(
+              'fixed z-50 left-0 right-0 bottom-0 mx-auto w-full max-w-md rounded-t-3xl border-2 border-border bg-card shadow-[0_-18px_50px_-20px_rgba(14,116,196,0.45)] h-auto max-h-[85vh] overflow-y-auto'
+            )}
+            variants={drawerVariants}
+            initial="initial"
+            animate="animate"
+            exit="exit"
+            role="dialog"
+            aria-label="Menu"
+            aria-modal="true"
+          >
+            <Drawer onClose={closeDrawer} />
+          </motion.aside>
         )}
-        variants={drawerVariants}
-        initial="initial"
-        animate="animate"
-        exit="exit"
-        role="dialog"
-        aria-label="Menu"
-        aria-modal="true"
-      >
-        <Drawer onClose={closeDrawer} />
-      </motion.aside>
+      </AnimatePresence>
 
         <FamilyContactModal />
         <DemoPresetsDrawer />

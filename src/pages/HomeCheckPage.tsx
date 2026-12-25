@@ -6,7 +6,6 @@ import { Camera, Database, Mic } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { t } from '../lib/i18n';
 import { getEvalCopy } from '../lib/evalCopy';
-import { Button } from '../components/ui/button';
 import { createSettleVariants } from '../lib/animations';
 import { useHeroSettled } from '../context/HeroStatusContext';
 import logoSrc from '../assets/logo.svg';
@@ -80,37 +79,37 @@ export default function HomeCheckPage() {
         <div className="flex flex-col gap-4 mt-2">
           <input
             ref={photoVideoRef}
+            id="pick-photo-video"
             type="file"
             accept="image/*,video/*"
-            capture="environment"
-            className="hidden"
+            className="sr-only"
             onChange={(e) => handleFileChange(e, 'photo')}
             aria-label={t('accessibilityMediaPicker', lang)}
           />
-          <Button
-            onClick={() => photoVideoRef.current?.click()}
-            className="w-full min-h-[72px] rounded-2xl border-2 border-primary bg-primary text-xl font-medium text-primary-foreground hover:bg-primary/90 active:scale-[0.98] transition-all"
+          <label
+            htmlFor="pick-photo-video"
+            className="inline-flex w-full min-h-[72px] cursor-pointer items-center justify-center rounded-2xl border-2 border-primary bg-primary px-6 text-xl font-medium text-primary-foreground shadow-sm transition-all hover:bg-primary/90 active:scale-[0.98]"
           >
             <Camera className="mr-3 h-7 w-7 shrink-0" aria-hidden="true" />
             {t('checkPhotoVideo', lang)}
-          </Button>
+          </label>
 
           <input
             ref={voiceRef}
+            id="pick-voice-note"
             type="file"
-            accept="audio/*"
-            capture
-            className="hidden"
+            accept="audio/*,.mp3,.wav,.m4a,.ogg,.aac,.flac"
+            className="sr-only"
             onChange={(e) => handleFileChange(e, 'voice')}
             aria-label={t('accessibilityMediaPicker', lang)}
           />
-          <Button
-            onClick={() => voiceRef.current?.click()}
-            className="w-full min-h-[72px] rounded-2xl border-2 border-primary bg-primary text-xl font-medium text-primary-foreground hover:bg-primary/90 active:scale-[0.98] transition-all"
+          <label
+            htmlFor="pick-voice-note"
+            className="inline-flex w-full min-h-[72px] cursor-pointer items-center justify-center rounded-2xl border-2 border-primary bg-primary px-6 text-xl font-medium text-primary-foreground shadow-sm transition-all hover:bg-primary/90 active:scale-[0.98]"
           >
             <Mic className="mr-3 h-7 w-7 shrink-0" aria-hidden="true" />
             {t('checkVoiceNote', lang)}
-          </Button>
+          </label>
         </div>
 
         {/* Optional sign-in note */}

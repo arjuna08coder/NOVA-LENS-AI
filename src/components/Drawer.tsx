@@ -49,7 +49,7 @@ export default function Drawer({ onClose }: DrawerProps) {
       title: t('home', lang),
       subtitle: 'Return to home',
       icon: Home,
-      action: () => navigate('/'),
+      action: () => { navigate('/'); onClose(); },
       color: 'from-emerald-500 to-lime-600',
     },
     {
