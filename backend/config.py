@@ -74,7 +74,9 @@ REQUEST_DEADLINE_SECONDS = float(os.getenv("REQUEST_DEADLINE_SECONDS", "25"))
 
 # ── HTTP server ────────────────────────────────────────────────────────────────
 HOST = os.getenv("FLASK_HOST", "0.0.0.0")
-PORT = int(os.getenv("FLASK_PORT", "8000"))
+# PaaS hosts (Render, Railway, Fly.io) inject PORT; honour it first so the
+# same app runs in a container as-is. FLASK_PORT remains the local override.
+PORT = int(os.getenv("FLASK_PORT", os.getenv("PORT", "8000")))
 MAX_UPLOAD_BYTES = int(os.getenv("MAX_UPLOAD_MB", "1024")) * 1024 * 1024
 RATE_LIMIT_PER_MIN = int(os.getenv("RATE_LIMIT_PER_MIN", "20"))
 CORS_ORIGINS = [
