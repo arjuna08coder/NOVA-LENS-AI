@@ -148,7 +148,7 @@ def health():
         key_present=bool(config.NVIDIA_API_KEY or config.GEMINI_API_KEY),
         providers=providers,
         model_audit=model_audit,
-    )
+    ).model_dump()
     # Diagnostics: booleans only, never the key values. When ready is false
     # this is the first thing to check: every False means that key was not
     # visible to the running process (missing, or set without a redeploy).

@@ -22,3 +22,5 @@ eval/
 
 # Optional local ONNX fallback models (large binaries, download separately).
 backend/models/
+.vercel
+.env*
