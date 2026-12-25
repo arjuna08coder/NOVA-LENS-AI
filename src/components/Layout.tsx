@@ -94,11 +94,11 @@ export default function Layout({ children }: { children: ReactNode }) {
         </main>
       </div>
 
-      {/* Collapsible Drawer - slides left-to-right on wide, bottom-up on narrow */}
+      {/* Collapsible Drawer - bottom sheet slides up, centered, on all sizes */}
       <motion.aside
         className={cn(
-          'fixed z-50 rounded-t-2xl border-2 border-border bg-card shadow-2xl',
-          isWide ? 'right-0 top-16 h-[calc(100vh-4rem)] w-[320px] max-w-[85vw]' : 'left-0 right-0 bottom-0 h-auto max-h-[70vh]'
+          'fixed z-50 left-0 right-0 bottom-0 mx-auto w-full max-w-md rounded-t-3xl border-2 border-border bg-card shadow-[0_-18px_50px_-20px_rgba(14,116,196,0.45)]',
+          isWide ? 'top-auto h-auto max-h-[85vh]' : 'h-auto max-h-[85vh]'
         )}
         variants={drawerVariants}
         initial="initial"

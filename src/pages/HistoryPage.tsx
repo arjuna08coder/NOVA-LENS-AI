@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import { useApp } from '../context/AppContext';
 import { t, getVerdictLabel, getMediaTypeLabel } from '../lib/i18n';
 import { getHistory, deleteCheck, clearHistory, type CheckRecord } from '../lib/localData';
@@ -18,6 +18,7 @@ export default function HistoryPage() {
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [showClearAllDialog, setShowClearAllDialog] = useState(false);
+  const shouldReduceMotion = useReducedMotion() ?? false;
 
   const load = () => {
     setLoading(true);
@@ -152,7 +153,7 @@ export default function HistoryPage() {
         {records.map((record) => (
           <motion.div
             key={record.id}
-            variants={createCardVariants(false, 0)}
+            variants={createCardVariants(shouldReduceMotion, 0)}
             initial="initial"
             animate="animate"
             className="flex flex-col gap-3 rounded-2xl border-2 border-border bg-white/90 p-4 shadow-sm"

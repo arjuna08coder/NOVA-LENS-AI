@@ -8,7 +8,7 @@ import { motion, useReducedMotion } from 'framer-motion';
 export default function LoginPage() {
   const navigate = useNavigate();
   const { lang } = useApp();
-  const shouldReduceMotion = useReducedMotion();
+  const shouldReduceMotion = useReducedMotion() ?? false;
 
   return (
     <motion.section
