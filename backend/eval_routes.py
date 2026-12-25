@@ -1,78 +1,114 @@
-"""HTTP routes for the evaluation dataset (``/eval/*``).
-
-Registered by ``backend/app.py``; also usable on its own in tests::
-
-    app = Flask(__name__)
-    app.register_blueprint(create_eval_blueprint(eval_dir="eval"))
-
-Routes
-------
-GET /eval/samples?lang=&media_type=&label=&limit=&offset=   list samples + counts
-GET /eval/summary                                          totals + counts
-GET /eval/files/<path:filename>                            stream a manifest-listed file
-"""
+"""Flask blueprint exposing read-only /eval/* endpoints with HTTP Range support."""
 
 from __future__ import annotations
 
-import os
-from typing import Any, Dict
+import re
+from pathlib import Path
 
-from flask import Blueprint, jsonify, request, send_file
+from flask import Blueprint, Response, jsonify, request
 
-from eval_data import EvalDataset
+from eval_data import (
+    InvalidQueryError,
+    compute_counts,
+    guess_mime,
+    load_manifest_index,
+    parse_samples_query,
+)
+
+_RANGE_RE = re.compile(r"^bytes=(\d*)-(\d*)$")
 
 
-def _error(status: int, code: str, message: str):
-    response = jsonify({"error": code, "message": message})
-    response.status_code = status
-    return response
+def _serve_with_range(file_path: Path) -> Response:
+    size = file_path.stat().st_size
+    mime = guess_mime(file_path)
+    range_header = request.headers.get("Range")
+
+    if not range_header:
+        with file_path.open("rb") as f:
+            data = f.read()
+        resp = Response(data, status=200, mimetype=mime)
+        resp.headers["Accept-Ranges"] = "bytes"
+        resp.headers["Content-Length"] = str(size)
+        return resp
+
+    match = _RANGE_RE.match(range_header.strip())
+    if not match:
+        return Response(status=416, headers={"Content-Range": f"bytes */{size}"})
+
+    start_s, end_s = match.group(1), match.group(2)
+    if start_s == "" and end_s == "":
+        return Response(status=416, headers={"Content-Range": f"bytes */{size}"})
+
+    if start_s == "":
+        length = int(end_s)
+        start = max(0, size - length)
+        end = size - 1
+    else:
+        start = int(start_s)
+        end = int(end_s) if end_s != "" else size - 1
+
+    if start >= size or start > end:
+        return Response(status=416, headers={"Content-Range": f"bytes */{size}"})
+    end = min(end, size - 1)
+    chunk_len = end - start + 1
+
+    with file_path.open("rb") as f:
+        f.seek(start)
+        chunk = f.read(chunk_len)
+
+    resp = Response(chunk, status=206, mimetype=mime)
+    resp.headers["Accept-Ranges"] = "bytes"
+    resp.headers["Content-Range"] = f"bytes {start}-{end}/{size}"
+    resp.headers["Content-Length"] = str(len(chunk))
+    return resp
 
 
-def create_eval_blueprint(*, eval_dir: os.PathLike | str, include_private: bool = False) -> Blueprint:
-    """Build the ``/eval`` blueprint bound to one dataset directory."""
-    blueprint = Blueprint("eval_dataset", __name__)
-    dataset = EvalDataset(eval_dir, include_private=include_private)
+def create_eval_blueprint(*, eval_dir: str, include_private: bool = False) -> Blueprint:
+    bp = Blueprint("eval", __name__, url_prefix="/eval")
 
-    @blueprint.get("/eval/samples")
-    def list_samples():
-        params: Dict[str, Any] = {key: request.args.get(key) for key in (
-            "lang",
-            "media_type",
-            "mediaType",
-            "label",
-            "limit",
-            "offset",
-        )}
+    @bp.route("/summary", methods=["GET"])
+    def eval_summary():
+        items, _ = load_manifest_index(eval_dir, include_private=include_private)
+        total_bytes = sum(i["sizeBytes"] for i in items)
+        return jsonify(
+            total=len(items),
+            totalBytes=total_bytes,
+            counts=compute_counts(items),
+        )
+
+    @bp.route("/samples", methods=["GET"])
+    def eval_samples():
         try:
-            payload = dataset.list_samples(params)
-        except ValueError as exc:
-            return _error(400, "INVALID_QUERY", str(exc))
-        return jsonify(payload), 200
+            q = parse_samples_query(request.args)
+        except InvalidQueryError as exc:
+            return jsonify(error="INVALID_QUERY", message=str(exc)), 400
 
-    @blueprint.get("/eval/summary")
-    def summary():
-        return jsonify(dataset.summary()), 200
+        items, _ = load_manifest_index(eval_dir, include_private=include_private)
+        filtered = [
+            i
+            for i in items
+            if (q["lang"] is None or i["language"] == q["lang"])
+            and (q["media_type"] is None or i["mediaType"] == q["media_type"])
+            and (q["label"] is None or i["label"] == q["label"])
+        ]
+        page = filtered[q["offset"] : q["offset"] + q["limit"]]
+        return jsonify(
+            total=len(filtered),
+            limit=q["limit"],
+            offset=q["offset"],
+            counts=compute_counts(filtered),
+            items=page,
+        )
 
-    @blueprint.get("/eval/files/<path:filename>")
-    def get_file(filename: str):
-        found = dataset.file_for(filename)
-        if found is None:
-            return _error(404, "EVAL_FILE_NOT_FOUND", "No evaluation file matches that path.")
-        try:
-            response = send_file(
-                found["absolutePath"],
-                mimetype=found["contentType"],
-                conditional=True,
-                max_age=300,
-            )
-        except OSError:
-            return _error(404, "EVAL_FILE_NOT_FOUND", "No evaluation file matches that path.")
-        response.headers["X-Content-Type-Options"] = "nosniff"
-        return response
+    @bp.route("/files/<path:filename>", methods=["GET"])
+    def eval_file(filename: str):
+        norm = filename.replace("\\", "/")
+        if norm.startswith("/") or ".." in norm.split("/"):
+            return jsonify(error="EVAL_FILE_NOT_FOUND"), 404
+        _, lookup = load_manifest_index(eval_dir, include_private=include_private)
+        target = lookup.get(norm)
+        if target is None or not target.is_file():
+            return jsonify(error="EVAL_FILE_NOT_FOUND"), 404
+        return _serve_with_range(target)
 
-    @blueprint.get("/eval/files/")
-    @blueprint.get("/eval/files")
-    def missing_file():
-        return _error(404, "EVAL_FILE_NOT_FOUND", "No evaluation file matches that path.")
-
-    return blueprint
+    return bp

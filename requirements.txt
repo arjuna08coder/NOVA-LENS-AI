@@ -1,45 +1,9 @@
-# Data Science Essentials
-pandas
-numpy
-matplotlib
-seaborn
-scikit-learn
-
-# Web & Previews
-flask
-python-dotenv
-
-# Charting for generated dashboards. Baked into the image on purpose: the
-# Streamlit skill mandates plotly, and pip-installing it on first run pushed
-# boot past the orchestrator's error-check window and showed a blank preview.
-plotly
-
-# Utilities
-requests
-fpdf2
-openpyxl
-PyMuPDF
-Pillow
-
-# External AI services: NVIDIA NIM client used by the detection features.
-# The key is NOT hardcoded here; it is read from the NVIDIA_API_KEY environment
-# variable (see .env).
-requests  # already listed above, kept for explicitness
-
-# Data-analysis file formats: lxml powers pd.read_xml, xlrd reads legacy .xls
-lxml
-xlrd
-
-# Additional skills (15 Nov 2026): PDF and office files, as the skill library
-# uses them (additional_skills/library: pdf, docx, pptx, xlsx).
-pypdf
-pdfplumber
-reportlab
-python-pptx
-python-docx
-markitdown
-
-# OCR from Python (17 Nov 2026): a job reading the text in video frames ran
-# `import pytesseract` and got ModuleNotFoundError. The tesseract program is
-# installed by the Dockerfile; this is its Python wrapper.
-pytesseract
+Flask>=3.0,<4.0
+pydantic>=2.6,<3.0
+python-dotenv>=1.0,<2.0
+requests>=2.31,<3.0
+Pillow>=10.0,<13.0
+numpy>=1.26,<3.0
+pytest>=8.0,<10.0
+# Optional for local ONNX fallback models (install only if providing weights):
+# onnxruntime>=1.17

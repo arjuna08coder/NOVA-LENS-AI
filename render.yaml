@@ -1,0 +1,26 @@
+# Render blueprint — one-click backend deployment.
+#
+#   Render dashboard -> New -> Blueprint -> pick this repo + branch
+#
+# The service reads PORT automatically (Render injects it). After the
+# blueprint creates the service, set these env vars in Render:
+#
+#   GEMINI_API_KEY   or   NVIDIA_API_KEY   (at least one, required)
+#   GROQ_API_KEY                 (optional: voice-note transcription)
+#   SERPAPI_KEY                  (optional: Google Lens scam lookup)
+#   CORS_ORIGINS                 (your frontend URL, e.g. https://...vercel.app)
+#
+# Then point the Vercel frontend at this service with VITE_API_BASE_URL.
+
+services:
+  - type: web
+    name: nova-lens-api
+    plan: free
+    runtime: python
+    # Pin a supported CPython in Render's Python build image.
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.11"
+    buildCommand: pip install -r requirements.txt
+    startCommand: python backend/app.py
+    healthCheckPath: /health

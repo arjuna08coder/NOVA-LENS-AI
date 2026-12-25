@@ -11,20 +11,20 @@
   --card-foreground: 220 15% 12%;   /* dark ink */
   --popover: 0 0% 100%;
   --popover-foreground: 220 15% 12%;
-  --primary: 220 100% 30%;          /* #003399 - trust blue */
+  --primary: 224 85% 45%;           /* vivid royal blue - lively yet high-contrast */
   --primary-foreground: 0 0% 100%;
   --secondary: 220 9% 92%;          /* subtle gray */
   --secondary-foreground: 220 15% 12%;
   --muted: 220 9% 92%;
   --muted-foreground: 220 9% 46%;
-  --accent: 220 100% 30%;
+  --accent: 224 85% 45%;
   --accent-foreground: 0 0% 100%;
   --destructive: 0 72% 51%;
   --destructive-foreground: 0 0% 100%;
-  --border: 220 13% 85%;
-  --input: 220 13% 85%;
-  --ring: 220 100% 30%;
-  --brand: 220 100% 30%;
+  --border: 220 13% 82%;
+  --input: 220 13% 82%;
+  --ring: 224 85% 45%;
+  --brand: 224 85% 45%;
   --radius: 1rem;                   /* 16px unified radius */
 
   /* Brand colors from PLAN.md */
@@ -131,4 +131,57 @@ html {
 /* Logo fallback styles */
 .logo-fallback {
   background: linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--accent)) 100%);
+}
+
+/* ── Attractive multi-color gradients (echo the robot's screen colors) ──── */
+:root {
+  /* Trust gradient: brand green -> sky blue -> deep navy. On-brand
+     ("Trust Signal"), calm, and not the usual purple/pink look. */
+  --grad-trust: linear-gradient(135deg, #34d399 0%, #0ea5e9 52%, #1e3a8a 100%);
+  --grad-trust-soft: linear-gradient(135deg, rgba(52, 211, 153, 0.18) 0%, rgba(14, 165, 233, 0.18) 100%);
+}
+
+/* Raised, tactile primary buttons: trust gradient + soft shadow + top-light
+   inset makes the "bg-primary" pills look physical and modern. */
+button.bg-primary {
+  background: var(--grad-trust);
+  border-color: transparent;
+  box-shadow:
+    0 10px 26px -10px rgba(14, 116, 196, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+button.bg-primary:hover {
+  background: var(--grad-trust);
+  filter: brightness(1.08);
+  box-shadow:
+    0 14px 34px -10px rgba(14, 116, 196, 0.68),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+button.bg-primary:active {
+  filter: brightness(0.96);
+  box-shadow:
+    0 4px 12px -8px rgba(14, 116, 196, 0.6),
+    inset 0 2px 5px rgba(0, 0, 0, 0.18);
+}
+
+/* Gradient wordmark so "Nova AI Lens" is clearly visible on any background. */
+.wordmark-gradient {
+  background: var(--grad-trust);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+/* Always-visible gradient logo tile (the "N" mark) on any background. */
+.logo-tile {
+  background: var(--grad-trust);
+  box-shadow: 0 4px 14px -4px rgba(14, 116, 196, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+
+/* Secondary/outline buttons: a subtle ocean gradient fill for a colorful, modern feel. */
+button.border-primary.bg-transparent,
+button.rounded-2xl.border-2.border-primary.bg-transparent {
+  background: linear-gradient(135deg, hsl(0 0% 100% / 0.9), hsl(224 60% 96% / 0.9));
+  color: hsl(224 85% 45%);
 }

@@ -54,17 +54,22 @@ export default function Drawer({ onClose }: DrawerProps) {
   return (
     <div className="flex flex-col h-full overflow-hidden">
       {/* Drawer header */}
-      <div className="flex items-center justify-between px-4 py-3 border-b border-border">
-        <h2 className="text-xl font-bold text-foreground">
-          {t('appName', 'en')}
-        </h2>
+      <div className="flex items-center justify-between px-4 py-3 border-b border-border bg-gradient-to-r from-blue-900/5 to-transparent">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="chip-gradient w-9 h-9 rounded-xl flex items-center justify-center shrink-0" aria-hidden="true">
+            <span className="text-white font-extrabold text-lg">N</span>
+          </div>
+          <h2 className="wordmark-gradient text-xl font-extrabold truncate">
+            {t('appName', 'en')}
+          </h2>
+        </div>
         <button
           type="button"
           onClick={onClose}
-          className="p-2 rounded-xl text-foreground/70 hover:bg-muted active:scale-[0.95] transition-all"
+          className="p-2.5 rounded-xl text-foreground/70 hover:bg-muted active:scale-[0.95] transition-all"
           aria-label="Close menu"
         >
-          <X className="w-6 h-6" />
+          <X className="w-5 h-5" />
         </button>
       </div>
 
@@ -91,15 +96,15 @@ export default function Drawer({ onClose }: DrawerProps) {
                   role="radio"
                   aria-checked={active}
                   className={cn(
-                    'w-full flex items-center justify-between rounded-2xl border-2 min-h-[72px] px-4 py-3 text-lg font-medium transition-all active:scale-[0.98]',
+                    'w-full flex items-center justify-between rounded-2xl border-2 min-h-[72px] px-4 py-3 text-lg font-semibold transition-all active:scale-[0.98]',
                     active
-                      ? 'border-primary bg-primary text-primary-foreground'
+                      ? 'border-primary bg-primary text-white shadow-[0_8px_20px_-8px_rgba(14,116,196,0.5)]'
                       : 'border-border bg-card text-foreground hover:bg-muted'
                   )}
                 >
                   <span>{LANG_NAMES[l]}</span>
                   {active && (
-                    <span className="w-6 h-6 flex items-center justify-center text-primary-foreground" aria-hidden="true">
+                    <span className="w-7 h-7 rounded-full bg-white/20 flex items-center justify-center text-white" aria-hidden="true">
                       ✓
                     </span>
                   )}
@@ -125,11 +130,13 @@ export default function Drawer({ onClose }: DrawerProps) {
             )}
           >
             <div className="flex items-center gap-3">
-              <Users className="w-6 h-6 shrink-0" aria-hidden="true" />
+              <span className={cn('chip-gradient w-9 h-9 rounded-xl flex items-center justify-center text-white shrink-0', trustedContact && 'chip-success')} aria-hidden="true">
+                <Users className="w-5 h-5" />
+              </span>
               <span>{trustedContact?.name ?? t('trustedFamily', lang)}</span>
             </div>
             {trustedContact && (
-              <span className="text-sm text-green-700 font-medium">
+              <span className="text-sm text-green-700 font-bold">
                 {t('saved', lang)}
               </span>
             )}
@@ -149,7 +156,9 @@ export default function Drawer({ onClose }: DrawerProps) {
             className="w-full flex items-center justify-between gap-3 rounded-2xl border-2 border-border bg-card min-h-[72px] px-4 py-3 text-lg font-medium text-foreground hover:bg-muted active:scale-[0.98] transition-all"
           >
             <div className="flex items-center gap-3">
-              <History className="w-6 h-6 shrink-0" aria-hidden="true" />
+              <span className="chip-gradient w-9 h-9 rounded-xl flex items-center justify-center text-white shrink-0" aria-hidden="true">
+                <History className="w-5 h-5" />
+              </span>
               <span>{t('historyTitle', lang)}</span>
             </div>
             <span className="text-foreground/40" aria-hidden="true">›</span>
@@ -179,7 +188,9 @@ export default function Drawer({ onClose }: DrawerProps) {
             className="w-full flex items-center justify-between gap-3 rounded-2xl border-2 border-border bg-card min-h-[72px] px-4 py-3 text-lg font-medium text-foreground hover:bg-muted active:scale-[0.98] transition-all"
           >
             <div className="flex items-center gap-3">
-              <LogIn className="w-6 h-6 shrink-0" aria-hidden="true" />
+              <span className="chip-gradient w-9 h-9 rounded-xl flex items-center justify-center text-white shrink-0" aria-hidden="true">
+                <LogIn className="w-5 h-5" />
+              </span>
               <span>{t('loginTitle', lang)}</span>
             </div>
             <span className="text-foreground/40" aria-hidden="true">›</span>
@@ -197,11 +208,13 @@ export default function Drawer({ onClose }: DrawerProps) {
             className="w-full flex items-center justify-between gap-3 rounded-2xl border-2 border-border bg-card min-h-[72px] px-4 py-3 text-lg font-medium text-foreground hover:bg-muted active:scale-[0.98] transition-all"
           >
             <div className="flex items-center gap-3">
-              <Settings className="w-6 h-6 shrink-0" aria-hidden="true" />
+              <span className="chip-gradient w-9 h-9 rounded-xl flex items-center justify-center text-white shrink-0" aria-hidden="true">
+                <Settings className="w-5 h-5" />
+              </span>
               <span>{t('demoPresets', lang)}</span>
             </div>
             {showDemoPresets && (
-              <span className="w-6 h-6 flex items-center justify-center bg-primary text-primary-foreground rounded-full text-sm font-bold" aria-hidden="true">
+              <span className="w-6 h-6 flex items-center justify-center chip-gradient text-white rounded-full text-sm font-bold" aria-hidden="true">
                 ●
               </span>
             )}
@@ -210,8 +223,8 @@ export default function Drawer({ onClose }: DrawerProps) {
       </motion.div>
 
       {/* Drawer footer - app version/branding */}
-      <div className="border-t border-border px-4 py-4">
-        <p className="text-center text-sm text-foreground/50">
+      <div className="border-t border-border px-4 py-4 bg-gradient-to-t from-blue-900/5 to-transparent">
+        <p className="text-center text-sm font-medium text-foreground/50">
           Nova AI Lens — Senior-Friendly AI Reality Checker
         </p>
       </div>

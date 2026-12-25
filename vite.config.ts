@@ -248,14 +248,12 @@ export default defineConfig({
   server: {
     host: '0.0.0.0',
     port: 5173,
-    // In dev the frontend calls /eval/* and /analyze on its own origin; forward
-    // them to the Flask backend (python backend/app.py, port 8000). Range
-    // requests stream through unchanged, so audio seeking and image loading
-    // work as in prod, and the Resemble key never reaches the browser.
+    // Dev only: the frontend calls the Nova backend (providers: NVIDIA,
+    // Gemini, Groq, SerpApi) at /analyze. When VITE_API_BASE_URL is set the
+    // app talks to that origin directly and no proxy is needed.
     proxy: {
-      '/eval': { target: 'http://127.0.0.1:8000', changeOrigin: true },
-      '/analyze': { target: 'http://127.0.0.1:8000', changeOrigin: true },
-      '/health': { target: 'http://127.0.0.1:8000', changeOrigin: true },
+      '/analyze': 'http://127.0.0.1:8000',
+      '/health': 'http://127.0.0.1:8000',
     },
   },
 })

@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { Users } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { t } from '../lib/i18n';
 import {
@@ -53,14 +54,21 @@ export default function FamilyContactModal() {
 
   return (
     <Dialog open={familyModalOpen} onOpenChange={setFamilyModalOpen}>
-      <DialogContent className="sm:max-w-md max-w-[92vw] rounded-2xl border-2 border-border bg-white p-6 shadow-xl">
+      <DialogContent className="sm:max-w-md max-w-[92vw] rounded-3xl border-2 border-border bg-white p-6 shadow-[0_24px_60px_-24px_rgba(14,116,196,0.45)]">
         <DialogHeader className="space-y-3">
-          <DialogTitle className="text-2xl font-bold text-foreground">
-            {t('trustedFamily', lang)}
-          </DialogTitle>
-          <DialogDescription className="text-base text-foreground/80">
-            {t('trustedFamilyHint', lang)}
-          </DialogDescription>
+          <div className="flex items-center gap-3">
+            <span className="chip-gradient w-11 h-11 rounded-2xl flex items-center justify-center text-white shrink-0" aria-hidden="true">
+              <Users className="w-6 h-6" />
+            </span>
+            <div className="min-w-0">
+              <DialogTitle className="wordmark-gradient text-2xl font-extrabold">
+                {t('trustedFamily', lang)}
+              </DialogTitle>
+              <DialogDescription className="text-base text-foreground/70">
+                {t('trustedFamilyHint', lang)}
+              </DialogDescription>
+            </div>
+          </div>
         </DialogHeader>
 
         <div className="flex flex-col gap-5 py-4">
