@@ -1,12 +1,11 @@
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
-import { Users, History, LogIn, Settings, X, Database } from 'lucide-react';
+import { Users, History, LogIn, Settings, Database, Home } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { LANG_NAMES, t } from '../lib/i18n';
 import type { Lang } from '../lib/i18n';
 import { getEvalCopy } from '../lib/evalCopy';
 import { cn } from '../lib/utils';
-import { useState } from 'react';
 
 interface DrawerProps {
   onClose: () => void;
@@ -15,9 +14,7 @@ interface DrawerProps {
 export default function Drawer({ onClose }: DrawerProps) {
   const navigate = useNavigate();
   const { lang, setLang, trustedContact, setFamilyModalOpen, showDemoPresets, setShowDemoPresets } = useApp();
-  const shouldReduceMotion = useReducedMotion();
-  const [familyContactName, setFamilyContactName] = useState('');
-  const [familyContactPhone, setFamilyContactPhone] = useState('');
+  const shouldReduceMotion = useReducedMotion() ?? false;
 
   const langs: Lang[] = ['en', 'ta', 'hi'];
 
@@ -46,46 +43,122 @@ export default function Drawer({ onClose }: DrawerProps) {
     onClose();
   };
 
-  const handleFamilyContact = () => {
-    setFamilyModalOpen(true);
-    onClose();
-  };
+  const menuItems = [
+    {
+      id: 'home',
+      title: t('home', lang),
+      subtitle: 'Return to home',
+      icon: Home,
+      action: () => navigate('/'),
+      color: 'from-emerald-500 to-lime-600',
+    },
+    {
+      id: 'contact',
+      title: trustedContact?.name ? `${trustedContact.name} (Family)` : t('trustedFamily', lang),
+      subtitle: trustedContact ? 'Saved contact' : 'Add trusted contact',
+      icon: Users,
+      action: () => { setFamilyModalOpen(true); onClose(); },
+      color: 'from-emerald-400 to-teal-600',
+    },
+    {
+      id: 'history',
+      title: t('historyTitle', lang),
+      subtitle: 'Review past checks',
+      icon: History,
+      action: handleHistory,
+      color: 'from-blue-500 to-indigo-600',
+    },
+    {
+      id: 'dataset',
+      title: getEvalCopy(lang).dataset,
+      subtitle: 'Evaluation dataset',
+      icon: Database,
+      action: handleDataset,
+      color: 'from-cyan-500 to-sky-600',
+    },
+    {
+      id: 'login',
+      title: t('loginTitle', lang),
+      subtitle: 'Sync across devices',
+      icon: LogIn,
+      action: handleLogin,
+      color: 'from-purple-500 to-violet-600',
+    },
+    {
+      id: 'demo',
+      title: t('demoPresets', lang),
+      subtitle: 'Judge presets & offline',
+      icon: Settings,
+      action: handleDemoPresets,
+      color: 'from-amber-500 to-orange-600',
+    },
+  ];
 
   return (
-    <div className="flex flex-col h-full overflow-hidden">
-      {/* Drawer header */}
-      <div className="flex items-center justify-between px-4 py-3 border-b border-border bg-gradient-to-r from-blue-900/5 to-transparent">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <div className="chip-gradient w-9 h-9 rounded-xl flex items-center justify-center shrink-0" aria-hidden="true">
-            <span className="text-white font-extrabold text-lg">N</span>
+    <div className="flex flex-col h-full overflow-hidden pb-6">
+      {/* Pull handle */}
+      <div className="w-12 h-1.5 rounded-full bg-border mx-auto my-3" aria-hidden="true" />
+
+      {/* Sheet header */}
+      <div className="px-6 pb-4 border-b border-border flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <div className="chip-gradient w-10 h-10 rounded-2xl flex items-center justify-center text-white font-extrabold text-lg shadow-md" aria-hidden="true">
+            N
           </div>
-          <h2 className="wordmark-gradient text-xl font-extrabold truncate">
-            {t('appName', 'en')}
-          </h2>
+          <div>
+            <h2 className="wordmark-gradient text-xl font-extrabold leading-tight">
+              {t('appName', lang)}
+            </h2>
+            <p className="text-xs text-foreground/60 font-medium">
+              {t('heroSubline', lang)}
+            </p>
+          </div>
         </div>
         <button
           type="button"
           onClick={onClose}
-          className="p-2.5 rounded-xl text-foreground/70 hover:bg-muted active:scale-[0.95] transition-all"
+          className="w-9 h-9 rounded-full bg-muted flex items-center justify-center text-foreground/70 hover:bg-muted/80 active:scale-95 transition-all"
           aria-label="Close menu"
         >
-          <X className="w-5 h-5" />
+          ✕
         </button>
       </div>
 
-      {/* Drawer content */}
+      {/* Sheet content */}
       <motion.div
-        initial={shouldReduceMotion ? false : { opacity: 0, y: 8 }}
+        initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.2, ease: 'easeOut', delay: 0.05 }}
-        className="flex-1 overflow-y-auto px-4 py-4 space-y-6"
+        transition={{ duration: 0.25, ease: 'easeOut' }}
+        className="flex-1 overflow-y-auto px-6 py-6 space-y-6"
       >
-        {/* Language Selector - EN | தமிழ் | हिन्दी */}
+        {/* Task Cards Grid */}
+        <section aria-label="Menu options" className="grid grid-cols-2 gap-3.5">
+          {menuItems.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              onClick={item.action}
+              className="flex flex-col items-start p-4 rounded-3xl border-2 border-border/80 bg-white shadow-sm hover:border-primary/40 hover:shadow-md active:scale-[0.97] transition-all text-left group"
+            >
+              <div className={cn('w-11 h-11 rounded-2xl flex items-center justify-center text-white bg-gradient-to-br shadow-md mb-3 group-hover:scale-105 transition-transform', item.color)} aria-hidden="true">
+                <item.icon className="w-5 h-5" />
+              </div>
+              <span className="font-bold text-base text-foreground leading-snug">
+                {item.title}
+              </span>
+              <span className="text-xs font-medium text-foreground/60 mt-0.5">
+                {item.subtitle}
+              </span>
+            </button>
+          ))}
+        </section>
+
+        {/* Language Selector */}
         <section aria-labelledby="language-heading">
-          <h3 id="language-heading" className="text-sm font-semibold text-foreground/70 uppercase tracking-wide mb-3">
+          <h3 id="language-heading" className="text-xs font-bold text-foreground/50 uppercase tracking-widest mb-3 px-1">
             {t('selectLanguage', lang)}
           </h3>
-          <div className="flex flex-col gap-2" role="radiogroup" aria-label="Language selection">
+          <div className="grid grid-cols-3 gap-2.5" role="radiogroup" aria-label="Language selection">
             {langs.map((l) => {
               const active = l === lang;
               return (
@@ -96,135 +169,23 @@ export default function Drawer({ onClose }: DrawerProps) {
                   role="radio"
                   aria-checked={active}
                   className={cn(
-                    'w-full flex items-center justify-between rounded-2xl border-2 min-h-[72px] px-4 py-3 text-lg font-semibold transition-all active:scale-[0.98]',
+                    'rounded-2xl border-2 py-3.5 text-sm font-bold transition-all active:scale-95',
                     active
-                      ? 'border-primary bg-primary text-white shadow-[0_8px_20px_-8px_rgba(14,116,196,0.5)]'
-                      : 'border-border bg-card text-foreground hover:bg-muted'
+                      ? 'border-transparent bg-gradient-to-tr from-emerald-500 to-sky-600 text-white shadow-lg shadow-sky-600/30'
+                      : 'border-border bg-white text-foreground hover:bg-muted'
                   )}
                 >
-                  <span>{LANG_NAMES[l]}</span>
-                  {active && (
-                    <span className="w-7 h-7 rounded-full bg-white/20 flex items-center justify-center text-white" aria-hidden="true">
-                      ✓
-                    </span>
-                  )}
+                  {LANG_NAMES[l]}
                 </button>
               );
             })}
           </div>
         </section>
-
-        {/* Trusted Family Contact */}
-        <section aria-labelledby="family-heading">
-          <h3 id="family-heading" className="text-sm font-semibold text-foreground/70 uppercase tracking-wide mb-3">
-            {t('trustedFamily', lang)}
-          </h3>
-          <button
-            type="button"
-            onClick={handleFamilyContact}
-            className={cn(
-              'w-full flex items-center justify-between gap-3 rounded-2xl border-2 min-h-[72px] px-4 py-3 text-lg font-medium transition-all active:scale-[0.98]',
-              trustedContact
-                ? 'border-green-700 bg-green-50 text-green-900'
-                : 'border-border bg-card text-foreground hover:bg-muted'
-            )}
-          >
-            <div className="flex items-center gap-3">
-              <span className={cn('chip-gradient w-9 h-9 rounded-xl flex items-center justify-center text-white shrink-0', trustedContact && 'chip-success')} aria-hidden="true">
-                <Users className="w-5 h-5" />
-              </span>
-              <span>{trustedContact?.name ?? t('trustedFamily', lang)}</span>
-            </div>
-            {trustedContact && (
-              <span className="text-sm text-green-700 font-bold">
-                {t('saved', lang)}
-              </span>
-            )}
-          </button>
-          {trustedContact && (
-            <p className="text-sm text-foreground/60 px-1">
-              {t('trustedFamilyHint', lang)}
-            </p>
-          )}
-        </section>
-
-        {/* Your Checks (History) */}
-        <section aria-labelledby="history-heading">
-          <button
-            type="button"
-            onClick={handleHistory}
-            className="w-full flex items-center justify-between gap-3 rounded-2xl border-2 border-border bg-card min-h-[72px] px-4 py-3 text-lg font-medium text-foreground hover:bg-muted active:scale-[0.98] transition-all"
-          >
-            <div className="flex items-center gap-3">
-              <span className="chip-gradient w-9 h-9 rounded-xl flex items-center justify-center text-white shrink-0" aria-hidden="true">
-                <History className="w-5 h-5" />
-              </span>
-              <span>{t('historyTitle', lang)}</span>
-            </div>
-            <span className="text-foreground/40" aria-hidden="true">›</span>
-          </button>
-        </section>
-
-        {/* Evaluation dataset */}
-        <section aria-labelledby="dataset-heading">
-          <button
-            type="button"
-            onClick={handleDataset}
-            className="w-full flex items-center justify-between gap-3 rounded-2xl border-2 border-border bg-card min-h-[72px] px-4 py-3 text-lg font-medium text-foreground hover:bg-muted active:scale-[0.98] transition-all"
-          >
-            <div className="flex items-center gap-3">
-              <Database className="w-6 h-6 shrink-0" aria-hidden="true" />
-              <span>{getEvalCopy(lang).dataset}</span>
-            </div>
-            <span className="text-foreground/40" aria-hidden="true">›</span>
-          </button>
-        </section>
-
-        {/* Sign In */}
-        <section aria-labelledby="signin-heading">
-          <button
-            type="button"
-            onClick={handleLogin}
-            className="w-full flex items-center justify-between gap-3 rounded-2xl border-2 border-border bg-card min-h-[72px] px-4 py-3 text-lg font-medium text-foreground hover:bg-muted active:scale-[0.98] transition-all"
-          >
-            <div className="flex items-center gap-3">
-              <span className="chip-gradient w-9 h-9 rounded-xl flex items-center justify-center text-white shrink-0" aria-hidden="true">
-                <LogIn className="w-5 h-5" />
-              </span>
-              <span>{t('loginTitle', lang)}</span>
-            </div>
-            <span className="text-foreground/40" aria-hidden="true">›</span>
-          </button>
-          <p className="text-sm text-foreground/60 px-1 text-center">
-            {t('loginOptional', lang)}
-          </p>
-        </section>
-
-        {/* Demo Presets */}
-        <section aria-labelledby="demo-heading">
-          <button
-            type="button"
-            onClick={handleDemoPresets}
-            className="w-full flex items-center justify-between gap-3 rounded-2xl border-2 border-border bg-card min-h-[72px] px-4 py-3 text-lg font-medium text-foreground hover:bg-muted active:scale-[0.98] transition-all"
-          >
-            <div className="flex items-center gap-3">
-              <span className="chip-gradient w-9 h-9 rounded-xl flex items-center justify-center text-white shrink-0" aria-hidden="true">
-                <Settings className="w-5 h-5" />
-              </span>
-              <span>{t('demoPresets', lang)}</span>
-            </div>
-            {showDemoPresets && (
-              <span className="w-6 h-6 flex items-center justify-center chip-gradient text-white rounded-full text-sm font-bold" aria-hidden="true">
-                ●
-              </span>
-            )}
-          </button>
-        </section>
       </motion.div>
 
-      {/* Drawer footer - app version/branding */}
-      <div className="border-t border-border px-4 py-4 bg-gradient-to-t from-blue-900/5 to-transparent">
-        <p className="text-center text-sm font-medium text-foreground/50">
+      {/* Footer */}
+      <div className="px-6 pt-2 border-t border-border/40">
+        <p className="text-center text-xs text-foreground/40 font-medium tracking-wide">
           Nova AI Lens — Senior-Friendly AI Reality Checker
         </p>
       </div>

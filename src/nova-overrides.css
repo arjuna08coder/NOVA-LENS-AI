@@ -179,6 +179,17 @@ button.bg-primary:active {
   box-shadow: 0 4px 14px -4px rgba(14, 116, 196, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.4);
 }
 
+/* Softer gradient chip for icon accents in menus, modals and cards. */
+.chip-gradient {
+  background: var(--grad-trust);
+  box-shadow: 0 4px 12px -6px rgba(14, 116, 196, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+/* Tinted success chip (saved state). */
+.chip-success {
+  background: var(--grad-trust-soft);
+}
+
 /* Secondary/outline buttons: a subtle ocean gradient fill for a colorful, modern feel. */
 button.border-primary.bg-transparent,
 button.rounded-2xl.border-2.border-primary.bg-transparent {

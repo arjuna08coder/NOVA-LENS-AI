@@ -14,6 +14,8 @@
     { "source": "/analyze", "destination": "/api/analyze" },
     { "source": "/health", "destination": "/api/health" },
     { "source": "/lens", "destination": "/api/lens" },
+    { "source": "/eval/samples", "destination": "/api/eval_samples" },
+    { "source": "/eval/summary", "destination": "/api/eval_summary" },
     { "source": "/((?!api/).*)", "destination": "/index.html" }
   ]
 }
