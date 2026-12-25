@@ -1,8 +1,13 @@
 import type { Variants } from 'framer-motion';
 
+/** One easing curve for the whole app. */
+export const CALM_EASE = [0.22, 1, 0.36, 1] as const;
+
+const CALM_TRANSITION = { duration: 0.4, ease: CALM_EASE };
+
 /**
- * Calm settle transition - no bounce, respects prefers-reduced-motion
- * Returns variants for gentle fade + slide up (8px → 0)
+ * Calm settle transition - no bounce, respects prefers-reduced-motion.
+ * Fade + 8px rise for the main content.
  */
 export function createSettleVariants(
   shouldReduceMotion: boolean,
@@ -11,7 +16,7 @@ export function createSettleVariants(
   if (shouldReduceMotion) {
     return {
       initial: { opacity: 1, y: 0 },
-      animate: { opacity: 1, y: 0, transition: { duration: 0, ease: 'easeOut' } },
+      animate: { opacity: 1, y: 0, transition: { duration: 0, ease: CALM_EASE } },
     };
   }
 
@@ -20,50 +25,45 @@ export function createSettleVariants(
     animate: {
       opacity: 1,
       y: 0,
-      transition: { duration: 0.25, ease: 'easeOut', delay },
+      transition: { ...CALM_TRANSITION, delay },
     },
   };
 }
 
 /**
- * Drawer slide variants - left-to-right on wide, bottom-up on narrow
+ * Drawer slide variants - bottom sheet rises a short distance and fades in.
  */
 export function createDrawerVariants(
   shouldReduceMotion: boolean,
-  isOpen: boolean,
-  isWide: boolean
+  isOpen: boolean
 ): Variants {
   if (shouldReduceMotion) {
     return {
-      initial: { opacity: 0, x: isWide ? -300 : 0, y: isWide ? 0 : 300 },
+      initial: { opacity: 0, y: 16 },
       animate: {
         opacity: isOpen ? 1 : 0,
-        x: 0,
-        y: 0,
-        transition: { duration: 0, ease: 'easeOut' },
+        y: isOpen ? 0 : 16,
+        transition: { duration: 0, ease: CALM_EASE },
       },
       exit: {
         opacity: 0,
-        x: isWide ? -300 : 0,
-        y: isWide ? 0 : 300,
-        transition: { duration: 0, ease: 'easeOut' },
+        y: 16,
+        transition: { duration: 0, ease: CALM_EASE },
       },
     };
   }
 
   return {
-    initial: { opacity: 0, x: isWide ? -300 : 0, y: isWide ? 0 : 300 },
+    initial: { opacity: 0, y: 16 },
     animate: {
       opacity: isOpen ? 1 : 0,
-      x: 0,
-      y: 0,
-      transition: { duration: 0.25, ease: 'easeOut' },
+      y: isOpen ? 0 : 16,
+      transition: { duration: 0.3, ease: CALM_EASE },
     },
     exit: {
       opacity: 0,
-      x: isWide ? -300 : 0,
-      y: isWide ? 0 : 300,
-      transition: { duration: 0.25, ease: 'easeOut' },
+      y: 16,
+      transition: { duration: 0.2, ease: CALM_EASE },
     },
   };
 }
@@ -79,33 +79,25 @@ export function createScrimVariants(
     return {
       initial: { opacity: 0 },
       animate: {
-        opacity: isOpen ? 0.5 : 0,
-        transition: { duration: 0, ease: 'easeOut' },
+        opacity: isOpen ? 0.4 : 0,
+        transition: { duration: 0, ease: CALM_EASE },
       },
-      exit: { opacity: 0, transition: { duration: 0, ease: 'easeOut' } },
+      exit: { opacity: 0, transition: { duration: 0, ease: CALM_EASE } },
     };
   }
 
   return {
     initial: { opacity: 0 },
     animate: {
-      opacity: isOpen ? 0.5 : 0,
-      transition: { duration: 0.2, ease: 'easeOut' },
+      opacity: isOpen ? 0.4 : 0,
+      transition: { duration: 0.2, ease: CALM_EASE },
     },
-    exit: { opacity: 0, transition: { duration: 0.2, ease: 'easeOut' } },
+    exit: { opacity: 0, transition: { duration: 0.2, ease: CALM_EASE } },
   };
 }
 
 /**
- * Button press scale - subtle tactile feedback only
- */
-export const buttonPressVariants = {
-  tap: { scale: 0.98 },
-  hover: { scale: 1 },
-};
-
-/**
- * Calm card entrance - used for verdict/organic cards
+ * Calm card entrance - optional small stagger for list items.
  */
 export function createCardVariants(
   shouldReduceMotion: boolean,
@@ -114,16 +106,17 @@ export function createCardVariants(
   if (shouldReduceMotion) {
     return {
       initial: { opacity: 1, y: 0 },
-      animate: { opacity: 1, y: 0, transition: { duration: 0, ease: 'easeOut' } },
+      animate: { opacity: 1, y: 0, transition: { duration: 0, ease: CALM_EASE } },
     };
   }
 
+  const capped = Math.min(index, 5);
   return {
     initial: { opacity: 0, y: 8 },
     animate: {
       opacity: 1,
       y: 0,
-      transition: { duration: 0.25, ease: 'easeOut', delay: index * 0.05 },
+      transition: { ...CALM_TRANSITION, delay: capped * 0.05 },
     },
   };
 }

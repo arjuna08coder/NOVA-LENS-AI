@@ -8,7 +8,7 @@
 //
 // Accounts are real and belong to THIS app only. Rows written while signed in
 // belong to that user — pass { mine: true } to a query to read only theirs.
-import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
+import { useEffect, useState, type CSSProperties, type FormEvent, type ReactNode } from 'react'
 import { auth, useUser, type NovaUser } from './nova'
 
 export interface NovaAuthProps {
@@ -27,8 +27,8 @@ export interface NovaAuthProps {
 export function NovaAuth({
   onSignedIn,
   title = 'Sign in',
-  subtitle = 'Use your email and a password.',
-  accent = '#2563eb',
+  subtitle = '',
+  accent = '#003399',
   defaultMode = 'signin',
 }: NovaAuthProps) {
   const [mode, setMode] = useState<'signin' | 'signup' | 'reset'>(defaultMode)
@@ -96,117 +96,150 @@ export function NovaAuth({
     }
   }
 
-  const field: React.CSSProperties = {
-    width: '100%', boxSizing: 'border-box', padding: '10px 12px',
-    borderRadius: 10, border: '1px solid rgba(128,128,128,0.35)',
-    background: 'transparent', color: 'inherit', font: 'inherit', outline: 'none',
-  }
-  const tab = (active: boolean): React.CSSProperties => ({
-    flex: 1, padding: '8px 0', cursor: 'pointer', font: 'inherit',
-    fontWeight: 600, fontSize: 13, background: 'transparent', border: 'none',
-    color: active ? accent : 'inherit', opacity: active ? 1 : 0.55,
-    borderBottom: active ? `2px solid ${accent}` : '2px solid transparent',
+  const fieldClass =
+    'h-12 w-full rounded-xl border border-border bg-background px-3.5 text-base text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-0'
+
+  const tab = (active: boolean) => ({
+    className:
+      'min-h-[44px] flex-1 cursor-pointer border-b-2 bg-transparent text-sm font-medium transition-colors duration-150',
+    style: {
+      color: active ? accent : 'hsl(var(--foreground) / 0.6)',
+      borderBottomColor: active ? accent : 'transparent',
+    } as CSSProperties,
   })
 
+  const heading = resetting
+    ? resetToken
+      ? 'Choose a new password'
+      : 'Reset your password'
+    : signingUp
+      ? 'Create your account'
+      : title
+
+  const headingNote = resetting
+    ? resetToken
+      ? 'Pick something you have not used before.'
+      : "Enter your email and we'll send you a link."
+    : subtitle
+
   return (
-    <div style={{
-      maxWidth: 380, width: '100%', margin: '0 auto', padding: 24,
-      borderRadius: 16, border: '1px solid rgba(128,128,128,0.22)',
-      display: 'grid', gap: 14, color: 'inherit',
-    }}>
-      <div style={{ display: 'flex', gap: 8 }}>
-        <button type="button" style={tab(!signingUp)} onClick={() => { setMode('signin'); setError(null) }}>
+    <div className="grid w-full gap-4 rounded-2xl border border-border bg-card p-6 text-foreground shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+      <div className="flex gap-2">
+        <button type="button" {...tab(!signingUp)} onClick={() => { setMode('signin'); setError(null) }}>
           Sign in
         </button>
-        <button type="button" style={tab(signingUp)} onClick={() => { setMode('signup'); setError(null) }}>
+        <button type="button" {...tab(signingUp)} onClick={() => { setMode('signup'); setError(null) }}>
           Create account
         </button>
       </div>
 
-      <div>
-        <h2 style={{ margin: 0, fontSize: 20, fontWeight: 700 }}>
-          {resetting ? (resetToken ? 'Choose a new password' : 'Reset your password')
-            : signingUp ? 'Create your account' : title}
-        </h2>
-        <p style={{ margin: '6px 0 0', fontSize: 13, opacity: 0.7 }}>
-          {resetting
-            ? (resetToken
-                ? 'Pick something you have not used before.'
-                : "Enter your email and we'll send you a link.")
-            : subtitle}
-        </p>
-      </div>
-
-      {!resetting && <button type="button" disabled={busy} onClick={async () => {
-        setError(null); setBusy(true)
-        try { onSignedIn?.(await auth.signInWithNova()) }
-        catch (err: any) { setError(err?.message || 'Could not sign in with Nova.') }
-        finally { setBusy(false) }
-      }} style={{
-        display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
-        padding: '11px 14px', borderRadius: 10, cursor: busy ? 'default' : 'pointer',
-        border: '1px solid rgba(128,128,128,0.35)', background: 'transparent',
-        color: 'inherit', font: 'inherit', fontWeight: 600, opacity: busy ? 0.65 : 1,
-      }}>
-        <span aria-hidden style={{
-          width: 16, height: 16, borderRadius: '50%',
-          border: `2px solid ${accent}`, borderTopColor: 'transparent',
-          display: 'inline-block',
-        }} />
-        Continue with Nova
-      </button>}
-
-      {!resetting && (
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, opacity: 0.45 }}>
-          <span style={{ flex: 1, height: 1, background: 'currentColor' }} />
-          <span style={{ fontSize: 11, letterSpacing: '0.06em' }}>OR</span>
-          <span style={{ flex: 1, height: 1, background: 'currentColor' }} />
+      {(resetting || signingUp || Boolean(heading) || Boolean(headingNote)) && (
+        <div>
+          {(resetting || signingUp || Boolean(heading)) && (
+            <h2 className="text-xl font-medium text-foreground">{heading}</h2>
+          )}
+          {headingNote && (
+            <p className="mt-1 text-sm leading-relaxed text-foreground/70">{headingNote}</p>
+          )}
         </div>
       )}
 
-      <form onSubmit={submit} style={{ display: 'grid', gap: 10 }}>
+      {!resetting && (
+        <button
+          type="button"
+          disabled={busy}
+          onClick={async () => {
+            setError(null)
+            setBusy(true)
+            try {
+              onSignedIn?.(await auth.signInWithNova())
+            } catch (err: any) {
+              setError(err?.message || 'Could not sign in with Nova.')
+            } finally {
+              setBusy(false)
+            }
+          }}
+          className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl border border-border bg-card px-4 text-base font-medium text-foreground transition-colors duration-150 hover:bg-secondary disabled:opacity-60"
+        >
+          <span
+            aria-hidden
+            className="inline-block h-4 w-4 rounded-full border-2 border-current"
+            style={{ borderTopColor: 'transparent' }}
+          />
+          Continue with Nova
+        </button>
+      )}
+
+      {!resetting && (
+        <div className="flex items-center gap-3 text-foreground/50">
+          <span className="h-px flex-1 bg-border" />
+          <span className="text-xs font-medium">or</span>
+          <span className="h-px flex-1 bg-border" />
+        </div>
+      )}
+
+      <form onSubmit={submit} className="grid gap-3">
         {signingUp && (
-          <input style={field} placeholder="Your name (optional)" value={name}
-                 onChange={e => setName(e.target.value)} autoComplete="name" />
+          <input
+            className={fieldClass}
+            placeholder="Your name (optional)"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            autoComplete="name"
+          />
         )}
         {!(resetting && resetToken) && (
-          <input style={field} type="email" placeholder="you@example.com" value={email} required
-                 onChange={e => setEmail(e.target.value)} autoComplete="email" />
+          <input
+            className={fieldClass}
+            type="email"
+            placeholder="you@example.com"
+            value={email}
+            required
+            onChange={(e) => setEmail(e.target.value)}
+            autoComplete="email"
+          />
         )}
         {!(resetting && !resetToken) && (
-          <input style={field} type="password"
-                 placeholder={resetting ? 'New password' : 'Password'}
-                 value={password} required
-                 onChange={e => setPassword(e.target.value)}
-                 autoComplete={signingUp || resetting ? 'new-password' : 'current-password'} />
+          <input
+            className={fieldClass}
+            type="password"
+            placeholder={resetting ? 'New password' : 'Password'}
+            value={password}
+            required
+            onChange={(e) => setPassword(e.target.value)}
+            autoComplete={signingUp || resetting ? 'new-password' : 'current-password'}
+          />
         )}
 
         {error && (
-          <p role="alert" style={{ margin: 0, fontSize: 13, color: '#dc2626' }}>{error}</p>
+          <p role="alert" className="text-sm text-danger">{error}</p>
         )}
         {notice && (
-          <p role="status" style={{ margin: 0, fontSize: 13, opacity: 0.8 }}>{notice}</p>
+          <p role="status" className="text-sm text-foreground/70">{notice}</p>
         )}
 
-        <button type="submit" disabled={busy} style={{
-          padding: '11px 14px', borderRadius: 10, border: 'none', cursor: busy ? 'default' : 'pointer',
-          background: accent, color: '#fff', font: 'inherit', fontWeight: 600,
-          opacity: busy ? 0.65 : 1,
-        }}>
+        <button
+          type="submit"
+          disabled={busy}
+          className="min-h-[48px] w-full cursor-pointer rounded-xl px-4 text-base font-medium text-white transition-colors duration-150 disabled:cursor-default disabled:opacity-60"
+          style={{ background: accent }}
+        >
           {busy ? 'Just a moment…'
             : resetting ? (resetToken ? 'Set new password' : 'Email me a link')
             : signingUp ? 'Create account' : 'Sign in'}
         </button>
 
         {!signingUp && (
-          <button type="button" onClick={() => {
-            setError(null); setNotice(null)
-            setMode(resetting ? 'signin' : 'reset')
-          }} style={{
-            background: 'none', border: 'none', padding: 0, cursor: 'pointer',
-            font: 'inherit', fontSize: 12, color: accent, opacity: 0.9,
-            justifySelf: 'start',
-          }}>
+          <button
+            type="button"
+            onClick={() => {
+              setError(null)
+              setNotice(null)
+              setMode(resetting ? 'signin' : 'reset')
+            }}
+            className="justify-self-start text-sm font-medium underline-offset-4 hover:underline"
+            style={{ color: accent }}
+          >
             {resetting ? 'Back to sign in' : 'Forgot your password?'}
           </button>
         )}
@@ -225,18 +258,18 @@ export interface RequireAuthProps {
 }
 
 /**
- * Renders `children` only to a signed-in user, and the sign-in panel to
+ * Renders `children` only to a signed-in user, the sign-in panel to
  * everyone else. The whole of route protection, in one component.
  */
 export function RequireAuth({ children, fallback, accent, title, subtitle }: RequireAuthProps) {
   const { user, loading, refresh } = useUser()
 
   if (loading) {
-    return <>{fallback ?? <div style={{ padding: 32, textAlign: 'center', opacity: 0.6 }}>Loading…</div>}</>
+    return <>{fallback ?? <div className="p-8 text-center text-foreground/60">Loading…</div>}</>
   }
   if (!user) {
     return (
-      <div style={{ display: 'flex', justifyContent: 'center', padding: '48px 20px' }}>
+      <div className="flex justify-center px-5 py-12">
         <NovaAuth accent={accent} title={title} subtitle={subtitle} onSignedIn={() => void refresh()} />
       </div>
     )
@@ -245,10 +278,10 @@ export function RequireAuth({ children, fallback, accent, title, subtitle }: Req
 }
 
 export interface RequireRoleProps {
-  /** The role that may see this page, e.g. 'admin'. A list means any of them. */
+  /** The role that may see this page, e.g. "admin". A list means any of them. */
   role: string | string[]
   children: ReactNode
-  /** Shown to a signed-in user who lacks the role. Default: send them home. */
+  /** Shown to a signed-in user who lacks the role: send them home. */
   fallback?: ReactNode
   /** Where to send a signed-in user who lacks the role. Default '/'. */
   redirectTo?: string
@@ -282,10 +315,10 @@ export function RequireRole({ role, children, fallback, redirectTo = '/', accent
     }
   }, [loading, user, allowed, fallback, redirectTo])
 
-  if (loading) return <div style={{ padding: 32, textAlign: 'center', opacity: 0.6 }}>Loading…</div>
+  if (loading) return <div className="p-8 text-center text-foreground/60">Loading…</div>
   if (!user) {
     return (
-      <div style={{ display: 'flex', justifyContent: 'center', padding: '48px 20px' }}>
+      <div className="flex justify-center px-5 py-12">
         <NovaAuth accent={accent} onSignedIn={() => void refresh()} />
       </div>
     )

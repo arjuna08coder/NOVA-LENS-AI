@@ -10,15 +10,13 @@ import {
   AlertTriangle,
   AlertOctagon,
   Loader2,
-  Volume2,
-  VolumeX,
   Repeat,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { t, getVerdictLabel } from '../lib/i18n';
 import { Button } from '../components/ui/button';
-import { OrganicCard } from '../registry/kit/cultui-organic-card/registry/default/ui/organic-card';
-import { createCardVariants } from '../lib/animations';
+import { CALM_EASE } from '../lib/animations';
+import ViewfinderCorners from '../components/ViewfinderCorners';
 
 export default function VerdictPage() {
   const navigate = useNavigate();
@@ -152,7 +150,7 @@ export default function VerdictPage() {
   };
 
   const handlePlaybackRateChange = () => {
-    setPlaybackRate(prev => prev === 1.0 ? 0.8 : 1.0);
+    setPlaybackRate((prev) => (prev === 1.0 ? 0.8 : 1.0));
     if (audioRef.current) {
       audioRef.current.playbackRate = playbackRate === 1.0 ? 0.8 : 1.0;
     }
@@ -166,18 +164,26 @@ export default function VerdictPage() {
     handleListen();
   };
 
+  const entrance = shouldReduceMotion
+    ? {}
+    : {
+        initial: { opacity: 0, y: 8 },
+        animate: { opacity: 1, y: 0 },
+        transition: { duration: 0.4, ease: CALM_EASE },
+      };
+
   if (!currentResult) {
     return (
-      <section className="relative flex flex-1 flex-col items-center justify-center gap-6 py-12 px-4">
-        <h1 className="text-2xl font-bold text-foreground text-center">
+      <section className="flex flex-1 flex-col items-center justify-center gap-5 py-8 text-center">
+        <h1 className="text-2xl font-medium text-foreground">
           {t('appName', lang)}
         </h1>
-        <p className="text-lg text-foreground/80 text-center">
+        <p className="max-w-sm text-base leading-relaxed text-foreground/70">
           {t('historyEmptyHint', lang)}
         </p>
         <Button
           onClick={() => navigate('/')}
-          className="min-h-[72px] rounded-2xl border-2 border-primary bg-primary px-8 text-lg font-medium text-primary-foreground hover:bg-primary/90 active:scale-[0.98] transition-all"
+          className="min-h-[64px] rounded-xl bg-primary px-6 text-base font-medium text-primary-foreground hover:bg-primary/90"
         >
           {t('startChecking', lang)}
         </Button>
@@ -187,126 +193,120 @@ export default function VerdictPage() {
 
   const verdictConfig = {
     REAL: {
-      icon: <CheckCircle className="w-12 h-12" />,
-      bannerClass: 'border-green-700 bg-green-50 text-green-900',
-      iconColor: 'text-green-700',
+      Icon: CheckCircle,
+      bannerClass: 'border-success/30 bg-success/10 text-success',
     },
     CAUTION: {
-      icon: <AlertTriangle className="w-12 h-12" />,
-      bannerClass: 'border-amber-700 bg-amber-50 text-amber-900',
-      iconColor: 'text-amber-700',
+      Icon: AlertTriangle,
+      bannerClass: 'border-warning/30 bg-warning/10 text-warning',
     },
     LIKELY_AI: {
-      icon: <AlertOctagon className="w-12 h-12" />,
-      bannerClass: 'border-red-700 bg-red-50 text-red-900',
-      iconColor: 'text-red-700',
+      Icon: AlertOctagon,
+      bannerClass: 'border-danger/30 bg-danger/10 text-danger',
     },
   };
 
   const config = verdictConfig[currentResult.verdict];
+  const VerdictIcon = config.Icon;
 
   return (
     <motion.section
-      initial={shouldReduceMotion ? false : { opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.25, ease: 'easeOut' }}
-      className="relative flex flex-1 flex-col gap-6 py-6 px-2"
+      {...entrance}
+      className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 py-2"
     >
-      <OrganicCard className="w-full">
-        <div className="flex flex-col gap-6 p-1">
-          {/* Traffic-light verdict banner */}
+      <div className="relative">
+        <ViewfinderCorners />
+        <div className="flex flex-col gap-5 rounded-2xl border border-border bg-card p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04)] sm:p-6">
+          {/* Verdict banner */}
           <div
-            className={`flex flex-col items-center gap-3 rounded-2xl border-2 p-6 text-center ${config.bannerClass}`}
+            className={`flex items-center gap-3 rounded-xl border px-5 py-4 ${config.bannerClass}`}
             role="status"
             aria-label={t('accessibilityVerdictBanner', lang)}
           >
-            <div className={config.iconColor}>{config.icon}</div>
-            <h2 className="text-3xl font-bold">
+            <VerdictIcon className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
+            <h2 className="text-2xl font-medium leading-snug">
               {getVerdictLabel(currentResult.verdict, lang)}
             </h2>
           </div>
 
           {/* Two plain-language clue cards */}
-          <div className="flex flex-col gap-4">
+          <div className="flex flex-col gap-3">
             {currentResult.clues.map((clue, idx) => (
-              <motion.div
+              <div
                 key={idx}
-                variants={createCardVariants(shouldReduceMotion, idx)}
-                initial="initial"
-                animate="animate"
-                className="rounded-2xl border-2 border-border bg-white/90 p-5 shadow-sm"
+                className="rounded-xl border border-border bg-background/70 p-4"
                 aria-label={t('accessibilityClueCard', lang)}
               >
-                <p className="text-lg font-medium text-foreground leading-relaxed">
+                <p className="text-base leading-relaxed text-foreground sm:text-[17px]">
                   {clue}
                 </p>
-              </motion.div>
+              </div>
             ))}
           </div>
 
           {/* Uncertainty disclaimer */}
-          <p className="text-center text-base text-foreground/70 leading-relaxed px-2">
+          <p className="mx-auto max-w-md text-center text-sm leading-6 text-muted-foreground">
             {currentResult.uncertaintyNote}
           </p>
 
-          {/* Audio controls */}
-          <div className="flex flex-col gap-4 mt-2">
+          {/* Audio and next actions */}
+          <div className="flex flex-col gap-3 pt-1">
             <Button
               onClick={handleListen}
               disabled={isLoadingAudio}
-              className="w-full min-h-[72px] rounded-2xl border-2 border-primary bg-primary text-lg font-medium text-primary-foreground hover:bg-primary/90 active:scale-[0.98] transition-all disabled:opacity-70"
+              className="min-h-[72px] w-full rounded-xl bg-primary px-5 text-lg font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-70"
             >
               {isLoadingAudio ? (
-                <Loader2 className="mr-3 h-6 w-6 animate-spin" />
+                <Loader2 className="h-[18px] w-[18px] animate-spin" aria-hidden="true" />
               ) : isPlaying ? (
-                <Square className="mr-3 h-6 w-6" />
+                <Square className="h-[18px] w-[18px]" aria-hidden="true" />
               ) : (
-                <Play className="mr-3 h-6 w-6" />
+                <Play className="h-[18px] w-[18px]" aria-hidden="true" />
               )}
               {isPlaying ? t('stop', lang) : t('listen', lang)}
             </Button>
 
             {/* Playback controls row */}
-            <div className="flex items-center justify-center gap-3">
+            <div className="grid grid-cols-2 gap-3">
               <Button
                 variant="outline"
                 onClick={handlePlaybackRateChange}
-                className="min-h-[48px] rounded-xl border-2 border-border bg-white px-4 text-base font-medium text-foreground hover:bg-muted active:scale-[0.98] transition-all"
-                aria-label={`Playback speed ${playbackRate}x`}
+                className="min-h-[48px] rounded-xl border border-border bg-card px-4 text-sm font-medium text-foreground hover:bg-secondary"
+                aria-label={`${t('playbackSpeed', lang)} ${playbackRate}x`}
               >
-                <span className="font-mono">{playbackRate}x</span>
+                <span className="tabular-nums">{t('speed', lang)} {playbackRate}x</span>
               </Button>
 
               <Button
                 variant="outline"
                 onClick={handleRepeatClues}
-                className="min-h-[48px] rounded-xl border-2 border-border bg-white px-4 text-base font-medium text-foreground hover:bg-muted active:scale-[0.98] transition-all"
-                aria-label="Repeat clues"
+                className="min-h-[48px] rounded-xl border border-border bg-card px-4 text-sm font-medium text-foreground hover:bg-secondary"
               >
-                <Repeat className="mr-2 h-5 w-5" aria-hidden="true" />
-                Repeat Clues
+                <Repeat className="h-[18px] w-[18px]" aria-hidden="true" />
+                {t('repeatClues', lang)}
               </Button>
             </div>
 
             <Button
+              variant="outline"
               onClick={handleAskFamily}
-              className="w-full min-h-[72px] rounded-2xl border-2 border-primary bg-primary text-lg font-medium text-primary-foreground hover:bg-primary/90 active:scale-[0.98] transition-all"
+              className="min-h-[72px] w-full rounded-xl border border-border bg-card px-5 text-lg font-medium text-foreground hover:bg-secondary"
             >
-              <MessageCircle className="mr-3 h-6 w-6" aria-hidden="true" />
+              <MessageCircle className="h-[18px] w-[18px]" aria-hidden="true" />
               {t('askFamily', lang)}
             </Button>
 
             <Button
+              variant="ghost"
               onClick={handleCheckAnother}
-              variant="outline"
-              className="w-full min-h-[72px] rounded-2xl border-2 border-primary bg-transparent text-lg font-medium text-primary hover:bg-muted active:scale-[0.98] transition-all"
+              className="min-h-[64px] w-full rounded-xl px-5 text-base font-medium text-foreground/70 hover:bg-secondary hover:text-foreground"
             >
-              <RotateCcw className="mr-3 h-6 w-6" aria-hidden="true" />
+              <RotateCcw className="h-[18px] w-[18px]" aria-hidden="true" />
               {t('checkAnother', lang)}
             </Button>
           </div>
         </div>
-      </OrganicCard>
+      </div>
     </motion.section>
   );
 }

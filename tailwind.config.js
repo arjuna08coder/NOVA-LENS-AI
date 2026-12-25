@@ -14,6 +14,9 @@ export default {
         'muted': { DEFAULT: 'hsl(var(--muted) / <alpha-value>)', foreground: 'hsl(var(--muted-foreground) / <alpha-value>)' },
         'accent': { DEFAULT: 'hsl(var(--accent) / <alpha-value>)', foreground: 'hsl(var(--accent-foreground) / <alpha-value>)' },
         'destructive': { DEFAULT: 'hsl(var(--destructive) / <alpha-value>)', foreground: 'hsl(var(--destructive-foreground) / <alpha-value>)' },
+        'success': 'hsl(var(--success) / <alpha-value>)',
+        'warning': 'hsl(var(--warning) / <alpha-value>)',
+        'danger': 'hsl(var(--danger) / <alpha-value>)',
         'border': 'hsl(var(--border) / <alpha-value>)',
         'input': 'hsl(var(--input) / <alpha-value>)',
         'ring': 'hsl(var(--ring) / <alpha-value>)',
@@ -21,10 +24,14 @@ export default {
       },
       borderColor: { DEFAULT: 'hsl(var(--border) / <alpha-value>)' },
       fontFamily: {
-        heading: ['var(--font-heading, ui-sans-serif, system-ui, sans-serif)'],
-        display: ['var(--font-heading, ui-sans-serif, system-ui, sans-serif)'],
-        body: ['var(--font-body, ui-sans-serif, system-ui, sans-serif)'],
-        sans: ['var(--font-body, ui-sans-serif, system-ui, sans-serif)'],
+        heading: ["var(--font-heading, 'Instrument Sans', ui-sans-serif, system-ui, sans-serif)"],
+        display: ["var(--font-heading, 'Instrument Sans', ui-sans-serif, system-ui, sans-serif)"],
+        body: ["var(--font-body, 'Instrument Sans', ui-sans-serif, system-ui, sans-serif)"],
+        sans: ["var(--font-body, 'Instrument Sans', ui-sans-serif, system-ui, sans-serif)"],
+        mono: ["'Instrument Sans', ui-sans-serif, system-ui, sans-serif"],
+      },
+      transitionTimingFunction: {
+        calm: 'cubic-bezier(0.22, 1, 0.36, 1)',
       },
       keyframes: {
         'accordion-down': {

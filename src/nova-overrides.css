@@ -1,57 +1,58 @@
-/* Visual edits made in the Nova editor.
-   Each rule targets one element by where it was written in the
-   source. Safe to edit or delete by hand. */
+/* Nova AI Lens — "Trust Signal" unslop
+   Direction: daylight on a kitchen table. Warm paper neutrals, dark ink,
+   one deep blue accent, quiet hairlines. Semantic colour is reserved for
+   verdicts. Signature detail: viewfinder corner ticks framing a result. */
 
-/* Editorial Senior UI - Calm Light Surface / Dark Ink Tokens */
 :root {
-  /* Light surface theme - overrides Nova defaults */
-  --background: 200 20% 97%;        /* #F8FAFC - calm light surface */
-  --foreground: 220 15% 12%;        /* #111827 - dark ink */
-  --card: 0 0% 100%;                /* white */
-  --card-foreground: 220 15% 12%;   /* dark ink */
-  --popover: 0 0% 100%;
-  --popover-foreground: 220 15% 12%;
-  --primary: 224 85% 45%;           /* vivid royal blue - lively yet high-contrast */
+  /* Warm neutral ramp (paper) */
+  --background: 40 36% 95%;          /* #f7f4ee page */
+  --foreground: 33 17% 10%;          /* #1f1b16 ink */
+  --card: 40 50% 98%;                /* #fdfbf7 card */
+  --card-foreground: 33 17% 10%;
+  --popover: 40 50% 98%;
+  --popover-foreground: 33 17% 10%;
+  --secondary: 38 33% 91%;           /* #efe9df raised */
+  --secondary-foreground: 33 17% 10%;
+  --muted: 38 33% 91%;
+  --muted-foreground: 34 9% 40%;     /* #6f675c muted text */
+  --border: 36 24% 87%;              /* quiet hairline on paper */
+  --input: 36 24% 83%;
+  --ring: 220 100% 30%;
+
+  /* One accent: Nova's deep blue */
+  --primary: 220 100% 30%;           /* #003399 */
   --primary-foreground: 0 0% 100%;
-  --secondary: 220 9% 92%;          /* subtle gray */
-  --secondary-foreground: 220 15% 12%;
-  --muted: 220 9% 92%;
-  --muted-foreground: 220 9% 46%;
-  --accent: 224 85% 45%;
+  --accent: 220 100% 30%;
   --accent-foreground: 0 0% 100%;
-  --destructive: 0 72% 51%;
+  --brand: 220 100% 30%;
+
+  /* Semantic colours, toned to sit on warm paper */
+  --success: 142 72% 29%;            /* #15803d */
+  --warning: 32 95% 36%;             /* #b45309 */
+  --danger: 0 72% 42%;               /* #b91c1c */
+  --destructive: 0 72% 42%;
   --destructive-foreground: 0 0% 100%;
-  --border: 220 13% 82%;
-  --input: 220 13% 82%;
-  --ring: 224 85% 45%;
-  --brand: 224 85% 45%;
-  --radius: 1rem;                   /* 16px unified radius */
 
-  /* Brand colors from PLAN.md */
-  --brand-primary: 140 85% 53%;     /* #43CD66 - brand green */
-  --brand-accent: 225 67% 20%;      /* #112255 - deep blue */
-  --brand-text: 220 15% 12%;        /* #112233 - dark text */
-  --brand-surface: 140 85% 53%;     /* #43CD66 - brand surface */
+  --radius: 0.75rem;                 /* 12px controls */
 
-  /* Nova semantic tokens (for backwards compat) */
-  --nova-background: #F8FAFC;
-  --nova-text: #111827;
+  --font-body: 'Instrument Sans', ui-sans-serif, system-ui, -apple-system,
+    'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-heading: var(--font-body);
+
+  /* Nova semantic aliases */
+  --nova-background: #f7f4ee;
+  --nova-text: #1f1b16;
   --nova-primary: #003399;
   --nova-accent: #003399;
-  --nova-surface: #FFFFFF;
-  --nova-foreground: #111827;
-  --nova-card: #FFFFFF;
-  --nova-muted: #EFF6FF;
-  --nova-muted-foreground: #4B5563;
-  --nova-border: #D1D5DB;
-  --nova-primary-foreground: #FFFFFF;
-  color-scheme: light;
-}
-
-/* Nova surface aliases for components expecting nova-* */
-:root {
-  --nova-surface: var(--card);
+  --nova-surface: #fdfbf7;
+  --nova-foreground: #1f1b16;
+  --nova-card: #fdfbf7;
+  --nova-muted: #efe9df;
+  --nova-muted-foreground: #6f675c;
+  --nova-border: #e6dfd6;
+  --nova-primary-foreground: #ffffff;
   --nova-ring: var(--ring);
+  color-scheme: light;
 }
 
 /* Prevent overflow clipping when OS text scaling increases */
@@ -59,16 +60,35 @@ html {
   overflow-x: hidden;
 }
 
+body {
+  background-color: hsl(var(--background));
+  color: hsl(var(--foreground));
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+/* One icon set at one stroke */
+svg.lucide {
+  stroke-width: 1.5;
+}
+
+/* One easing curve, named transitions only */
+:root {
+  --ease-calm: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 /* Focus visible for accessibility */
 *:focus-visible {
-  outline: 3px solid hsl(var(--ring));
+  outline: 2px solid hsl(var(--ring));
   outline-offset: 2px;
 }
 
-/* Ensure minimum touch targets on touch devices */
+/* Minimum touch targets on touch devices */
 @media (hover: none) and (pointer: coarse) {
   button,
-  [role="button"],
+  [role='button'],
   a,
   input,
   select,
@@ -78,7 +98,7 @@ html {
   }
 }
 
-/* Calm motion - respect prefers-reduced-motion */
+/* Calm motion — respect prefers-reduced-motion */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -90,7 +110,6 @@ html {
   }
 }
 
-/* Reduce motion via class */
 .reduce-motion *,
 .reduce-motion *::before,
 .reduce-motion *::after {
@@ -104,95 +123,26 @@ html {
   padding-bottom: env(safe-area-inset-bottom, 1rem);
 }
 
-/* Scrollbar styling */
+/* Quiet scrollbars */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: hsl(var(--muted));
+  background: transparent;
 }
 ::-webkit-scrollbar-thumb {
   background: hsl(var(--border));
   border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: hsl(var(--muted-foreground));
+  background: hsl(var(--muted-foreground) / 0.5);
 }
 
 /* High contrast mode support */
 @media (prefers-contrast: high) {
   :root {
-    --border: 220 15% 12%;
-    --ring: 220 15% 12%;
+    --border: 33 17% 10%;
+    --ring: 33 17% 10%;
   }
-}
-
-/* Logo fallback styles */
-.logo-fallback {
-  background: linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--accent)) 100%);
-}
-
-/* ── Attractive multi-color gradients (echo the robot's screen colors) ──── */
-:root {
-  /* Trust gradient: brand green -> sky blue -> deep navy. On-brand
-     ("Trust Signal"), calm, and not the usual purple/pink look. */
-  --grad-trust: linear-gradient(135deg, #34d399 0%, #0ea5e9 52%, #1e3a8a 100%);
-  --grad-trust-soft: linear-gradient(135deg, rgba(52, 211, 153, 0.18) 0%, rgba(14, 165, 233, 0.18) 100%);
-}
-
-/* Raised, tactile primary buttons: trust gradient + soft shadow + top-light
-   inset makes the "bg-primary" pills look physical and modern. */
-button.bg-primary {
-  background: var(--grad-trust);
-  border-color: transparent;
-  box-shadow:
-    0 10px 26px -10px rgba(14, 116, 196, 0.55),
-    inset 0 1px 0 rgba(255, 255, 255, 0.35);
-}
-button.bg-primary:hover {
-  background: var(--grad-trust);
-  filter: brightness(1.08);
-  box-shadow:
-    0 14px 34px -10px rgba(14, 116, 196, 0.68),
-    inset 0 1px 0 rgba(255, 255, 255, 0.35);
-}
-button.bg-primary:active {
-  filter: brightness(0.96);
-  box-shadow:
-    0 4px 12px -8px rgba(14, 116, 196, 0.6),
-    inset 0 2px 5px rgba(0, 0, 0, 0.18);
-}
-
-/* Gradient wordmark so "Nova AI Lens" is clearly visible on any background. */
-.wordmark-gradient {
-  background: var(--grad-trust);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  color: transparent;
-}
-
-/* Always-visible gradient logo tile (the "N" mark) on any background. */
-.logo-tile {
-  background: var(--grad-trust);
-  box-shadow: 0 4px 14px -4px rgba(14, 116, 196, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.4);
-}
-
-/* Softer gradient chip for icon accents in menus, modals and cards. */
-.chip-gradient {
-  background: var(--grad-trust);
-  box-shadow: 0 4px 12px -6px rgba(14, 116, 196, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.25);
-}
-
-/* Tinted success chip (saved state). */
-.chip-success {
-  background: var(--grad-trust-soft);
-}
-
-/* Secondary/outline buttons: a subtle ocean gradient fill for a colorful, modern feel. */
-button.border-primary.bg-transparent,
-button.rounded-2xl.border-2.border-primary.bg-transparent {
-  background: linear-gradient(135deg, hsl(0 0% 100% / 0.9), hsl(224 60% 96% / 0.9));
-  color: hsl(224 85% 45%);
 }
