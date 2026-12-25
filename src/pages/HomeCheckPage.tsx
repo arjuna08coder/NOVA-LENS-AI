@@ -47,6 +47,21 @@ export default function HomeCheckPage() {
 
   return (
     <section className="flex flex-1 flex-col justify-center py-2 lg:py-6">
+      {/* Robot video banner: plays once, stops at last frame */}
+      <div className="relative w-full overflow-hidden rounded-2xl border border-border bg-card mb-8 lg:mb-12" style={{ height: '420px' }}>
+        <video
+          autoPlay
+          muted
+          playsInline
+          loop={false}
+          poster="/assets/nova-hero-poster.jpg"
+          onEnded={(e) => { const vid = e.currentTarget as HTMLVideoElement; vid.pause(); vid.currentTime = 0; }}
+        >
+          <source src="/assets/nova-hero.mp4" type="video/mp4" />
+          Your browser does not support the video tag.
+        </video>
+      </div>
+
       <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] lg:gap-16">
         {/* Action column */}
         <motion.div {...entrance} className="flex min-w-0 flex-col gap-6">
