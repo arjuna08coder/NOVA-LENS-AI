@@ -140,16 +140,57 @@ Response shape (the verdict contract the UI reads):
 
 ---
 
-## Current status / known gap
+## How detection works
 
-The backend is live, but the **frontend still uses the mock** in
-`src/lib/api.ts` — so the app currently shows simulated verdicts instead of
-the real Resemble detection. To use real detection, point that client at the
-backend's `POST /analyze` endpoint. The video/landing UI flow is independent
-of this and already works.
+`POST /analyze` runs your media through whichever provider keys are configured
+(server-side, in this order):
+
+1. **NVIDIA NIM** (`NVIDIA_API_KEY`) — multimodal reasoning over images/frames/audio
+2. **Google Gemini** (`GEMINI_API_KEY`) — same role on the free AI Studio tier
+3. **Local ONNX fallback** (optional, if you provide weights in `backend/models/`)
+
+Supporting features:
+- **Groq Whisper** (`GROQ_API_KEY`, optional) — transcribes voice notes before analysis
+- **SerpApi Google Lens** (`SERPAPI_KEY`, optional) — reverse-image scam match via `POST /lens`
+- **Forensics + dHash scam index** — C2PA/watermark checks and near-duplicate scam-photo matching, no external call needed
+
+The frontend sends the picked file to this backend and shows the verdict; if
+no provider is configured, the app falls back to demo verdicts so the flow
+never breaks.
+
+## Deployment
+
+### Backend → Render (one-click blueprint)
+
+The repo includes `render.yaml`:
+
+1. [Render dashboard](https://render.com) → **New → Blueprint** → select `arjuna08coder/NOVA-LENS-AI`, branch `master`.
+2. It creates the `nova-lens-api` web service (builds from `requirements.txt`, starts `python backend/app.py`, health-checks `/health`).
+3. In the service's **Environment** tab, set:
+   - `GEMINI_API_KEY` **or** `NVIDIA_API_KEY` (at least one — required)
+   - `GROQ_API_KEY` (optional — voice transcription)
+   - `SERPAPI_KEY` (optional — Lens scam lookup)
+   - `CORS_ORIGINS` = your frontend URL, e.g. `https://nova-lens-cduhhzwvd-acme-7fc0.vercel.app`
+4. Verify: `GET https://<service>.onrender.com/health` → `"ready": true`.
+
+> Free Render instances sleep after ~15 min idle; the first request after a
+> sleep is slow (model init + provider cold start). A paid instance removes it.
+
+### Frontend → Vercel
+
+The Vite app deploys as-is (build command `npm run build`, output `dist/`).
+In **Settings → Environment Variables** add exactly one:
+
+| Variable | Value |
+|---|---|
+| `VITE_API_BASE_URL` | `https://<your-render-service>.onrender.com` |
+
+No API keys on Vercel — the frontend only talks to your backend.
+`VITE_API_BASE_URL` is build-time: after changing it, **redeploy** (a new git
+push already triggers this).
 
 ## Security note
 
-`.env` (your real API key) is git-ignored and must **never** be committed.
-Only `.env.example` is tracked. Anyone cloning this repo must create their own
-`.env` from the template and add their own key.
+All provider keys live in the backend's `.env` / PaaS environment and are
+git-ignored (`.env`). Only `.env.example` is tracked. The browser never sees
+a key: every AI call goes through your backend.
