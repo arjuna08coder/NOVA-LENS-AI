@@ -18,10 +18,10 @@ export default function LoginPage() {
       className="relative flex flex-1 flex-col items-center justify-start gap-6 px-4 py-10"
     >
       <div className="flex flex-col items-center gap-3 w-full">
-        <div className="flex items-center justify-center w-20 h-20 rounded-2xl border-2 border-primary bg-white/90 shadow-sm">
-          <LogIn className="w-10 h-10 text-primary" />
+        <div className="chip-gradient flex items-center justify-center w-20 h-20 rounded-3xl" aria-hidden="true">
+          <LogIn className="w-10 h-10 text-white" />
         </div>
-        <h1 className="text-3xl font-bold text-foreground text-center">
+        <h1 className="wordmark-gradient text-3xl font-extrabold text-center">
           {t('loginTitle', lang)}
         </h1>
         <p className="text-lg font-medium text-foreground/80 text-center max-w-xs">
@@ -29,9 +29,9 @@ export default function LoginPage() {
         </p>
       </div>
 
-      <div className="w-full rounded-2xl border-2 border-border bg-white p-5 shadow-sm">
+      <div className="w-full rounded-3xl border-2 border-border bg-white p-5 shadow-[0_18px_40px_-20px_rgba(14,116,196,0.35)]">
         <NovaAuth
-          accent="#003399"
+          accent="#0ea5e9"
           title={t('loginTitle', lang)}
           subtitle={t('emailLabel', lang)}
           defaultMode="signin"
